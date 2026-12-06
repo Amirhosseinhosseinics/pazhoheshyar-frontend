@@ -1,0 +1,182 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "fullName": "امیرحسین حسینی",
+      "email": "amir@pazhoheshyar.ir",
+      "password": "123456",
+      "role": "Researcher",
+      "isActive": true,
+      "createdAt": "2026-10-05T10:00:00Z"
+    },
+    {
+      "id": 2,
+      "fullName": "دکتر سارا محمدی",
+      "email": "mohammadi@qut.ac.ir",
+      "password": "123456",
+      "role": "Researcher",
+      "isActive": true,
+      "createdAt": "2026-10-08T14:30:00Z"
+    },
+    {
+      "id": 3,
+      "fullName": "مهدی رضایی",
+      "email": "mehdi@pazhoheshyar.ir",
+      "password": "123456",
+      "role": "Researcher",
+      "isActive": true,
+      "createdAt": "2026-10-12T09:15:00Z"
+    },
+    {
+      "id": 4,
+      "fullName": "مدیر سیستم (ادمین)",
+      "email": "admin@pazhoheshyar.ir",
+      "password": "admin123",
+      "role": "Admin",
+      "isActive": true,
+      "createdAt": "2026-10-01T08:00:00Z"
+    }
+  ],
+  "categories": [
+    {
+      "id": 1,
+      "title": "هوش مصنوعی و یادگیری ماشین",
+      "description": "مقالات مرتبط با الگوریتم‌های یادگیری ماشین، یادگیری عمیق و داده‌کاوی"
+    },
+    {
+      "id": 2,
+      "title": "مهندسی و طراحی وب",
+      "description": "معماری سامانه‌های تحت وب، امنیت وب و رابط کاربری"
+    },
+    {
+      "id": 3,
+      "title": "امنیت شبکه و رمزنگاری",
+      "description": "تشخیص نفوذ، تقلب‌های مالی و امنیت زیرساخت‌های اطلاعاتی"
+    }
+  ],
+  "articles": [
+    {
+      "id": 101,
+      "ownerUserId": 1,
+      "categoryId": 1,
+      "title": "XGBoost: A Scalable Tree Boosting System",
+      "authors": "Tianqi Chen, Carlos Guestrin",
+      "publishYear": 2016,
+      "doi": "10.1145/2939672.2939785",
+      "filePathOrUrl": "uploads/articles/xgboost_2016.pdf",
+      "fileName": "xgboost_2016.pdf",
+      "fileSizeBytes": 2450000,
+      "ownerReadingStatus": "Completed",
+      "createdAt": "2026-11-02T11:20:00Z"
+    },
+    {
+      "id": 102,
+      "ownerUserId": 1,
+      "categoryId": 3,
+      "title": "Financial Fraud Detection Using Machine Learning in FinTech",
+      "authors": "Hari Prasad Josyula",
+      "publishYear": 2024,
+      "doi": "10.1109/FINTECH.2024.8821",
+      "filePathOrUrl": "uploads/articles/fintech_fraud_2024.pdf",
+      "fileName": "fintech_fraud_2024.pdf",
+      "fileSizeBytes": 1840000,
+      "ownerReadingStatus": "Reading",
+      "createdAt": "2026-11-10T16:45:00Z"
+    },
+    {
+      "id": 103,
+      "ownerUserId": 3,
+      "categoryId": 2,
+      "title": "Modern Web Architecture Patterns with ASP.NET Core",
+      "authors": "Reza Karimi, Ali Naderi",
+      "publishYear": 2025,
+      "doi": "10.1016/j.jss.2025.111902",
+      "filePathOrUrl": "https://doi.org/10.1016/j.jss.2025.111902",
+      "fileName": null,
+      "fileSizeBytes": 0,
+      "ownerReadingStatus": "ToRead",
+      "createdAt": "2026-11-18T08:10:00Z"
+    }
+  ],
+  "summaries": [
+    {
+      "id": 201,
+      "articleId": 101,
+      "content": "در این مقاله الگوریتم تقویت گرادیان مقیاس‌پذیر (XGBoost) معرفی شده که با استفاده از منظم‌سازی L1/L2، مدیریت خودکار داده‌های گمشده و ساختار بلاک‌های فشرده برای پردازش موازی، دقت و سرعت بالایی در داده‌های جدولی ایجاد می‌کند.",
+      "attachmentFileName": "xgboost_notes_diagram.pdf",
+      "attachmentFilePath": "uploads/attachments/xgboost_notes_diagram.pdf",
+      "attachmentFileType": "pdf",
+      "attachmentSizeBytes": 620000,
+      "updatedAt": "2026-11-05T19:00:00Z"
+    },
+    {
+      "id": 202,
+      "articleId": 102,
+      "content": "بررسی روش‌های مهندسی ویژگی مبتنی بر پنجره‌های زمانی (۱ ساعته، ۲۴ ساعته و ۱۶۸ ساعته) برای کشف تراکنش‌های مشکوک در سامانه‌های پرداخت آنلاین.",
+      "attachmentFileName": null,
+      "attachmentFilePath": null,
+      "attachmentFileType": null,
+      "attachmentSizeBytes": 0,
+      "updatedAt": "2026-11-12T12:30:00Z"
+    }
+  ],
+  "articleShares": [
+    {
+      "id": 301,
+      "articleId": 101,
+      "recipientId": 2,
+      "recipientReadingStatus": "Reading",
+      "sharedAt": "2026-11-06T09:00:00Z"
+    },
+    {
+      "id": 302,
+      "articleId": 102,
+      "recipientId": 3,
+      "recipientReadingStatus": "ToRead",
+      "sharedAt": "2026-11-14T15:20:00Z"
+    },
+    {
+      "id": 303,
+      "articleId": 103,
+      "recipientId": 1,
+      "recipientReadingStatus": "Reading",
+      "sharedAt": "2026-11-20T10:15:00Z"
+    }
+  ],
+  "personalNotes": [
+    {
+      "id": 401,
+      "articleId": 101,
+      "userId": 1,
+      "privateText": "یادداشت محرمانه من: فرمول محاسبه Gain در بخش ۲.۲ مقاله برای پیاده‌سازی در پروژه درس یادگیری ماشین بسیار کلیدی است.",
+      "createdAt": "2026-11-04T21:10:00Z",
+      "updatedAt": "2026-11-04T21:10:00Z"
+    },
+    {
+      "id": 402,
+      "articleId": 101,
+      "userId": 2,
+      "privateText": "یادداشت محرمانه استاد: از دانشجو بپرسم که پیچیدگی زمانی مرتب‌سازی ستونی در حالت داده‌های تنک را بررسی کرده است یا خیر.",
+      "createdAt": "2026-11-07T11:05:00Z",
+      "updatedAt": "2026-11-07T11:05:00Z"
+    }
+  ],
+  "comments": [
+    {
+      "id": 501,
+      "articleId": 101,
+      "userId": 2,
+      "commentText": "خلاصه بسیار دقیق و جامعی نوشته‌اید. لطفاً نتایج بنچمارک این مقاله را با LightGBM هم مقایسه کنید.",
+      "targetSection": null,
+      "createdAt": "2026-11-07T11:15:00Z"
+    },
+    {
+      "id": 502,
+      "articleId": 101,
+      "userId": 1,
+      "commentText": "در این بخش نحوه پیدا کردن نقاط برش تقریبی (Weighted Quantile Sketch) توضیح داده شده است.",
+      "targetSection": "بخش ۳.۲ - صفحه ۴",
+      "createdAt": "2026-11-08T17:40:00Z"
+    }
+  ]
+}
