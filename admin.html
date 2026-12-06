@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>پنل مدیریت و گزارش‌های آماری | پژوهشیار</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="app-navbar"></header>
+
+  <main class="container my-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+      <div>
+        <h1 class="h3 fw-bold mb-1">پنل مدیریت سامانه و گزارش‌های تحلیلی (Admin)</h1>
+        <p class="text-muted small mb-0">پایش شاخص‌های آماری مطالعه، مدیریت حساب کاربران و تنظیم دسته‌بندی‌های موضوعی</p>
+      </div>
+      <span class="badge bg-dark py-2 px-3">
+        <i class="bi bi-shield-check me-1"></i>دسترسی مدیر سیستم (FR-13, FR-14, FR-15)
+      </span>
+    </div>
+
+    <div id="admin-alert"></div>
+
+    <!-- کارت‌های خلاصه وضعیت کل سامانه -->
+    <div class="row g-3 mb-4" id="admin-kpi-cards"></div>
+
+    <!-- تب‌های بخش‌های مدیریتی -->
+    <ul class="nav nav-tabs mb-4" id="adminTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active fw-bold" id="reports-tab" data-bs-toggle="tab" data-bs-target="#reports-pane" type="button">
+          <i class="bi bi-bar-chart-fill me-1"></i>گزارش‌های آماری ۵گانه (FR-15)
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link fw-bold" id="users-tab" data-bs-toggle="tab" data-bs-target="#users-pane" type="button">
+          <i class="bi bi-people-fill me-1"></i>مدیریت کاربران (FR-13)
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link fw-bold" id="categories-tab" data-bs-toggle="tab" data-bs-target="#categories-pane" type="button">
+          <i class="bi bi-tags-fill me-1"></i>مدیریت دسته‌بندی‌ها (FR-14)
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link fw-bold" id="moderation-tab" data-bs-toggle="tab" data-bs-target="#moderation-pane" type="button">
+          <i class="bi bi-eye-fill me-1"></i>نظارت بر مقالات و نظرات
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+      <!-- تب ۱: گزارش‌های ۵گانه پروپوزال (بخش ۳.۴) -->
+      <div class="tab-pane fade show active" id="reports-pane">
+        <!-- گزارش ۱ -->
+        <div class="card p-4 mb-4">
+          <h2 class="h5 fw-bold mb-1">۱. گزارش توزیع مقالات و میزان مطالعه به تفکیک دسته‌بندی موضوعی</h2>
+          <p class="text-muted small mb-3">منبع داده: جداول <code>Categories</code>، <code>Articles</code> و <code>ArticleShares</code></p>
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle mb-0 small">
+              <thead class="table-light">
+                <tr>
+                  <th>عنوان دسته‌بندی</th>
+                  <th class="text-center">تعداد کل مقالات</th>
+                  <th class="text-center">مقالات تمام‌شده</th>
+                  <th class="text-center">مجموع دفعات اشتراک‌گذاری</th>
+                  <th class="text-center">درصد سهم از کل سامانه</th>
+                </tr>
+              </thead>
+              <tbody id="report1Body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- گزارش ۲ -->
+        <div class="card p-4 mb-4">
+          <h2 class="h5 fw-bold mb-1">۲. گزارش فعالیت و مشارکت علمی پژوهشگران برتر</h2>
+          <p class="text-muted small mb-3">منبع داده: شمارش رکوردهای مرتبط در جداول <code>Users</code>، <code>Articles</code>، <code>Summaries</code>، <code>ArticleShares</code> و <code>Comments</code></p>
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle mb-0 small">
+              <thead class="table-light">
+                <tr>
+                  <th>رتبه</th>
+                  <th>نام پژوهشگر</th>
+                  <th>ایمیل</th>
+                  <th>تاریخ عضویت</th>
+                  <th class="text-center">مقالات ثبت‌شده</th>
+                  <th class="text-center">خلاصه‌های نگارش‌شده</th>
+                  <th class="text-center">اشتراک‌گذاری‌ها</th>
+                  <th class="text-center">نظرات علمی</th>
+                </tr>
+              </thead>
+              <tbody id="report2Body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- گزارش ۳ -->
+        <div class="card p-4 mb-4">
+          <h2 class="h5 fw-bold mb-1">۳. گزارش قیف پیشرفت مطالعه و نرخ تکمیل مقالات در سطح سامانه</h2>
+          <p class="text-muted small mb-3">منبع داده: <code>Articles.ownerReadingStatus</code> و <code>ArticleShares.recipientReadingStatus</code> به تفکیک ماهانه</p>
+          <div class="row g-3 mb-3" id="report3Summary"></div>
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle mb-0 small">
+              <thead class="table-light">
+                <tr>
+                  <th>بازه زمانی (ماه)</th>
+                  <th>نوع مطالعه</th>
+                  <th class="text-center">در صف مطالعه (ToRead)</th>
+                  <th class="text-center">در حال مطالعه (Reading)</th>
+                  <th class="text-center">تمام شده (Completed)</th>
+                  <th class="text-center">نرخ تکمیل (%)</th>
+                </tr>
+              </thead>
+              <tbody id="report3MonthlyBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- گزارش ۴ -->
+        <div class="card p-4 mb-4">
+          <h2 class="h5 fw-bold mb-1">۴. گزارش مقالات پرمخاطب و پربحث (۱۰ مقاله برتر از نظر تعامل)</h2>
+          <p class="text-muted small mb-3">منبع داده: <code>Articles</code>، شمارش <code>ArticleShares</code> و <code>Comments</code> به تفکیک نظر کلی و نظر روی بخش مشخص (<code>targetSection</code>)</p>
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle mb-0 small">
+              <thead class="table-light">
+                <tr>
+                  <th>رتبه</th>
+                  <th>عنوان مقاله و DOI</th>
+                  <th>صاحب مقاله</th>
+                  <th class="text-center">گیرندگان اشتراک</th>
+                  <th class="text-center">نظر روی کل مقاله</th>
+                  <th class="text-center">نظر روی بخش مشخص</th>
+                  <th class="text-center">مجموع تعاملات</th>
+                </tr>
+              </thead>
+              <tbody id="report4Body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- گزارش ۵ -->
+        <div class="card p-4">
+          <h2 class="h5 fw-bold mb-1">۵. گزارش وضعیت فایل‌های ضمیمه و مصرف فضای ذخیره‌سازی</h2>
+          <p class="text-muted small mb-3">منبع داده: حجم و پسوند فایل‌ها در جداول <code>Articles</code> و <code>Summaries (Attachments)</code></p>
+          <div class="row g-3" id="report5Container"></div>
+        </div>
+      </div>
+
+      <!-- تب ۲: مدیریت کاربران (FR-13) -->
+      <div class="tab-pane fade" id="users-pane">
+        <div class="card p-4">
+          <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+            <h2 class="h5 fw-bold mb-0">فهرست کاربران ثبت‌نام‌شده و کنترل وضعیت حساب</h2>
+            <input type="text" class="form-control form-control-sm" style="max-width: 280px;" id="userSearchInput" placeholder="جست‌وجوی نام یا ایمیل کاربر...">
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 small">
+              <thead class="table-light">
+                <tr>
+                  <th>نام و نام خانوادگی</th>
+                  <th>ایمیل</th>
+                  <th>نقش کاربری</th>
+                  <th>تاریخ عضویت</th>
+                  <th>وضعیت حساب</th>
+                  <th class="text-center">عملیات</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody"></tbody>
+            </table>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+            <div class="small text-muted" id="usersPaginationInfo"></div>
+            <ul class="pagination pagination-sm mb-0" id="usersPaginationControls"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- تب ۳: مدیریت دسته‌بندی‌ها (FR-14, BR-09) -->
+      <div class="tab-pane fade" id="categories-pane">
+        <div class="row g-4">
+          <div class="col-lg-4">
+            <div class="card p-4">
+              <h2 class="h6 fw-bold mb-3" id="categoryFormTitle">افزودن دسته‌بندی موضوعی جدید</h2>
+              <form id="categoryForm">
+                <input type="hidden" id="editCategoryId">
+                <div class="mb-3">
+                  <label class="form-label small fw-bold">عنوان دسته‌بندی <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control form-control-sm" id="catTitleInput" placeholder="مثلاً: پردازش زبان طبیعی" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-bold">توضیحات</label>
+                  <textarea class="form-control form-control-sm" id="catDescInput" rows="3" placeholder="توضیح مختصر درباره حوزه علمی..."></textarea>
+                </div>
+                <div class="d-flex gap-2">
+                  <button type="submit" class="btn btn-primary btn-sm fw-bold px-3" id="catSaveBtn">ثبت دسته‌بندی</button>
+                  <button type="button" class="btn btn-outline-secondary btn-sm d-none" id="catCancelEditBtn" onclick="resetCategoryForm()">انصراف</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="col-lg-8">
+            <div class="card p-4">
+              <h2 class="h6 fw-bold mb-3">فهرست دسته‌بندی‌های موضوعی سامانه</h2>
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                  <thead class="table-light">
+                    <tr>
+                      <th>عنوان دسته‌بندی</th>
+                      <th>توضیحات</th>
+                      <th class="text-center">مقالات فعال</th>
+                      <th class="text-center">عملیات (BR-09)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="categoriesTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- تب ۴: نظارت بر مقالات و نظرات (بخش ۳.۲ پروپوزال) -->
+      <div class="tab-pane fade" id="moderation-pane">
+        <div class="card p-4">
+          <div class="alert alert-secondary small py-2 mb-3">
+            <i class="bi bi-lock-fill me-1"></i>
+            مطابق جدول نقش‌ها (بخش ۳.۲) و قانون <strong>BR-02</strong>، مدیر سیستم مجاز به مشاهده مقالات و حذف موارد متخلف است، اما به <strong>یادداشت‌های شخصی خصوصی پژوهشگران</strong> هیچ‌گونه دسترسی ندارد.
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 small">
+              <thead class="table-light">
+                <tr>
+                  <th>عنوان مقاله</th>
+                  <th>صاحب مقاله</th>
+                  <th>دسته‌بندی</th>
+                  <th class="text-center">تعداد نظرات</th>
+                  <th class="text-center">عملیات نظارتی</th>
+                </tr>
+              </thead>
+              <tbody id="moderationTableBody"></tbody>
+            </table>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+            <div class="small text-muted" id="modPaginationInfo"></div>
+            <ul class="pagination pagination-sm mb-0" id="modPaginationControls"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/store.js"></script>
+  <script>
+    let currentUser = null;
+    let usersPage = 1;
+    let modPage = 1;
+    const PAGE_SIZE = 10; // بخش ۳.۵ پروپوزال: صفحه‌بندی ۱۰ رکورد در هر صفحه
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatDate(isoStr) {
+      if (!isoStr) return '—';
+      try {
+        return new Date(isoStr).toLocaleDateString('fa-IR', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric'
+        });
+      } catch {
+        return isoStr;
+      }
+    }
+
+    function showAdminAlert(message, type = 'success') {
+      document.getElementById('admin-alert').innerHTML = `
+        <div class="alert alert-${type} alert-dismissible fade show py-2 small" role="alert">
+          ${message}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      `;
+    }
+
+    function renderKpiCards(db) {
+      const researchersCount = db.users.filter(u => u.role === 'Researcher').length;
+      const articlesCount = db.articles.length;
+      const sharesCount = db.articleShares.length;
+      const commentsCount = db.comments.length;
+
+      document.getElementById('admin-kpi-cards').innerHTML = `
+        <div class="col-6 col-md-3">
+          <div class="card p-3 border-start border-4 border-primary">
+            <div class="text-muted small">کل پژوهشگران عضو</div>
+            <div class="h4 fw-bold mb-0 mt-1">${researchersCount}</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card p-3 border-start border-4 border-success">
+            <div class="text-muted small">کل مقالات ثبت‌شده</div>
+            <div class="h4 fw-bold mb-0 mt-1">${articlesCount}</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card p-3 border-start border-4 border-info">
+            <div class="text-muted small">کل اشتراک‌گذاری‌ها</div>
+            <div class="h4 fw-bold mb-0 mt-1">${sharesCount}</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card p-3 border-start border-4 border-warning">
+            <div class="text-muted small">کل نظرات علمی</div>
+            <div class="h4 fw-bold mb-0 mt-1">${commentsCount}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // رندر ۵ گزارش تحلیلی بخش ۳.۴ پروپوزال
+    function renderReports(db) {
+      const totalArticles = db.articles.length;
+
+      // گزارش ۱: توزیع مقالات و میزان مطالعه به تفکیک دسته‌بندی
+      document.getElementById('report1Body').innerHTML = db.categories.map(cat => {
+        const catArticles = db.articles.filter(a => a.categoryId === cat.id);
+        const catArticleIds = catArticles.map(a => a.id);
+        const completedCount = catArticles.filter(a => a.ownerReadingStatus === 'Completed').length;
+        const sharesCount = db.articleShares.filter(s => catArticleIds.includes(s.articleId)).length;
+        const sharePct = totalArticles > 0 ? ((catArticles.length / totalArticles) * 100).toFixed(1) : '0.0';
+
+        return `
+          <tr>
+            <td class="fw-bold">${escapeHTML(cat.title)}</td>
+            <td class="text-center">${catArticles.length}</td>
+            <td class="text-center text-success fw-bold">${completedCount}</td>
+            <td class="text-center">${sharesCount}</td>
+            <td class="text-center"><span class="badge bg-primary-subtle text-primary">${sharePct}%</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      // گزارش ۲: فعالیت و مشارکت علمی پژوهشگران برتر
+      const researchers = db.users
+        .filter(u => u.role === 'Researcher')
+        .map(u => {
+          const userArticles = db.articles.filter(a => a.ownerUserId === u.id);
+          const userArticleIds = userArticles.map(a => a.id);
+          const summariesCount = db.summaries.filter(s => userArticleIds.includes(s.articleId) && s.content.trim().length > 0).length;
+          const sharesMadeCount = db.articleShares.filter(sh => userArticleIds.includes(sh.articleId)).length;
+          const commentsCount = db.comments.filter(c => c.userId === u.id).length;
+          const score = userArticles.length + summariesCount + sharesMadeCount + commentsCount;
+          return { user: u, articlesCount: userArticles.length, summariesCount, sharesMadeCount, commentsCount, score };
+        })
+        .sort((a, b) => b.score - a.score);
+
+      document.getElementById('report2Body').innerHTML = researchers.map((item, idx) => `
+        <tr>
+          <td class="fw-bold">${idx + 1}</td>
+          <td class="fw-bold">${escapeHTML(item.user.fullName)}</td>
+          <td dir="ltr" class="text-start">${escapeHTML(item.user.email)}</td>
+          <td>${formatDate(item.user.createdAt)}</td>
+          <td class="text-center">${item.articlesCount}</td>
+          <td class="text-center">${item.summariesCount}</td>
+          <td class="text-center">${item.sharesMadeCount}</td>
+          <td class="text-center">${item.commentsCount}</td>
+        </tr>
+      `).join('');
+
+      // گزارش ۳: قیف پیشرفت مطالعه و نرخ تکمیل به تفکیک شخصی/اشتراکی و ماهانه
+      const pTotal = db.articles.length;
+      const pToRead = db.articles.filter(a => a.ownerReadingStatus === 'ToRead').length;
+      const pReading = db.articles.filter(a => a.ownerReadingStatus === 'Reading').length;
+      const pCompleted = db.articles.filter(a => a.ownerReadingStatus === 'Completed').length;
+
+      const sTotal = db.articleShares.length;
+      const sToRead = db.articleShares.filter(s => s.recipientReadingStatus === 'ToRead').length;
+      const sReading = db.articleShares.filter(s => s.recipientReadingStatus === 'Reading').length;
+      const sCompleted = db.articleShares.filter(s => s.recipientReadingStatus === 'Completed').length;
+
+      const pct = (part, all) => all > 0 ? ((part / all) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('report3Summary').innerHTML = `
+        <div class="col-md-6">
+          <div class="p-3 bg-light rounded border">
+            <div class="fw-bold small mb-2 text-primary">مطالعه شخصی (صاحبان مقالات - کل: ${pTotal})</div>
+            <div class="d-flex justify-content-between small">
+              <span>در صف: <strong>${pToRead}</strong> (${pct(pToRead, pTotal)}%)</span>
+              <span>در حال مطالعه: <strong>${pReading}</strong> (${pct(pReading, pTotal)}%)</span>
+              <span class="text-success">تمام شده: <strong>${pCompleted}</strong> (${pct(pCompleted, pTotal)}%)</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="p-3 bg-light rounded border">
+            <div class="fw-bold small mb-2 text-info-emphasis">مطالعه اشتراکی (گیرندگان اشتراک - کل: ${sTotal})</div>
+            <div class="d-flex justify-content-between small">
+              <span>در صف: <strong>${sToRead}</strong> (${pct(sToRead, sTotal)}%)</span>
+              <span>در حال مطالعه: <strong>${sReading}</strong> (${pct(sReading, sTotal)}%)</span>
+              <span class="text-success">تمام شده: <strong>${sCompleted}</strong> (${pct(sCompleted, sTotal)}%)</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // گروه‌بندی ماهانه بر اساس createdAt و sharedAt
+      const monthlyRows = [];
+      const groupByMonth = (items, dateKey, statusKey, typeLabel) => {
+        const groups = {};
+        items.forEach(item => {
+          const ym = (item[dateKey] || '2026-11').slice(0, 7);
+          if (!groups[ym]) groups[ym] = { ToRead: 0, Reading: 0, Completed: 0, total: 0 };
+          groups[ym][item[statusKey]]++;
+          groups[ym].total++;
+        });
+        Object.keys(groups).sort().forEach(ym => {
+          const g = groups[ym];
+          monthlyRows.push(`
+            <tr>
+              <td dir="ltr" class="text-start fw-bold">${ym}</td>
+              <td>${typeLabel}</td>
+              <td class="text-center">${g.ToRead}</td>
+              <td class="text-center">${g.Reading}</td>
+              <td class="text-center text-success fw-bold">${g.Completed}</td>
+              <td class="text-center">${pct(g.Completed, g.total)}%</td>
+            </tr>
+          `);
+        });
+      };
+
+      groupByMonth(db.articles, 'createdAt', 'ownerReadingStatus', 'مطالعه شخصی');
+      groupByMonth(db.articleShares, 'sharedAt', 'recipientReadingStatus', 'مطالعه اشتراکی');
+      document.getElementById('report3MonthlyBody').innerHTML = monthlyRows.join('') || '<tr><td colspan="6" class="text-center text-muted">داده‌ای ثبت نشده است</td></tr>';
+
+      // گزارش ۴: ۱۰ مقاله پرمخاطب و پربحث
+      const topArticles = db.articles
+        .map(a => {
+          const owner = db.users.find(u => u.id === a.ownerUserId);
+          const sharesCount = db.articleShares.filter(s => s.articleId === a.id).length;
+          const artComments = db.comments.filter(c => c.articleId === a.id);
+          const generalComments = artComments.filter(c => !c.targetSection).length;
+          const sectionComments = artComments.filter(c => Boolean(c.targetSection)).length;
+          const totalEngagement = sharesCount + artComments.length;
+          return { article: a, owner, sharesCount, generalComments, sectionComments, totalEngagement };
+        })
+        .sort((a, b) => b.totalEngagement - a.totalEngagement)
+        .slice(0, 10);
+
+      document.getElementById('report4Body').innerHTML = topArticles.map((item, idx) => `
+        <tr>
+          <td class="fw-bold">${idx + 1}</td>
+          <td>
+            <a href="article-details.html?id=${item.article.id}" class="fw-bold text-decoration-none text-dark d-block">${escapeHTML(item.article.title)}</a>
+            <span class="text-muted" dir="ltr">${escapeHTML(item.article.doi || '—')}</span>
+          </td>
+          <td>${item.owner ? escapeHTML(item.owner.fullName) : '—'}</td>
+          <td class="text-center">${item.sharesCount}</td>
+          <td class="text-center">${item.generalComments}</td>
+          <td class="text-center">${item.sectionComments}</td>
+          <td class="text-center fw-bold text-primary">${item.totalEngagement}</td>
+        </tr>
+      `).join('');
+
+      // گزارش ۵: وضعیت فایل‌های ضمیمه و مصرف فضای ذخیره‌سازی
+      let totalBytes = 0;
+      let pdfCount = 0;
+      let docxCount = 0;
+      let totalFiles = 0;
+
+      db.articles.forEach(a => {
+        if (a.fileName || a.fileSizeBytes > 0) {
+          totalFiles++;
+          totalBytes += Number(a.fileSizeBytes || 0);
+          const ext = (a.fileName || a.filePathOrUrl || '').split('.').pop().toLowerCase();
+          if (ext === 'docx') docxCount++;
+          else pdfCount++;
+        }
+      });
+
+      db.summaries.forEach(s => {
+        if (s.attachmentFileName || s.attachmentSizeBytes > 0) {
+          totalFiles++;
+          totalBytes += Number(s.attachmentSizeBytes || 0);
+          const ext = (s.attachmentFileType || s.attachmentFileName || '').split('.').pop().toLowerCase();
+          if (ext === 'docx') docxCount++;
+          else pdfCount++;
+        }
+      });
+
+      const totalMB = (totalBytes / (1024 * 1024)).toFixed(2);
+      const researchersCount = Math.max(1, db.users.filter(u => u.role === 'Researcher').length);
+      const avgMBPerUser = (Number(totalMB) / researchersCount).toFixed(2);
+
+      document.getElementById('report5Container').innerHTML = `
+        <div class="col-md-3">
+          <div class="p-3 bg-light rounded border text-center">
+            <div class="small text-muted">مجموع فضای مصرفی سرور</div>
+            <div class="h5 fw-bold text-primary mt-1 mb-0" dir="ltr">${totalMB} MB</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="p-3 bg-light rounded border text-center">
+            <div class="small text-muted">تعداد کل فایل‌های آپلودشده</div>
+            <div class="h5 fw-bold mt-1 mb-0">${totalFiles} فایل</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="p-3 bg-light rounded border text-center">
+            <div class="small text-muted">تفکیک فرمت فایل‌ها</div>
+            <div class="fw-bold mt-1 mb-0 small">PDF: ${pdfCount} | DOCX: ${docxCount}</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="p-3 bg-light rounded border text-center">
+            <div class="small text-muted">میانگین حجم فایل به ازای هر پژوهشگر</div>
+            <div class="h5 fw-bold text-success mt-1 mb-0" dir="ltr">${avgMBPerUser} MB</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // رندر مدیریت کاربران (FR-13)
+    function renderUsers(db) {
+      const search = document.getElementById('userSearchInput').value.trim().toLowerCase();
+      const filtered = db.users.filter(u =>
+        !search || u.fullName.toLowerCase().includes(search) || u.email.toLowerCase().includes(search)
+      );
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (usersPage > totalPages) usersPage = totalPages;
+      const paginated = filtered.slice((usersPage - 1) * PAGE_SIZE, usersPage * PAGE_SIZE);
+
+      document.getElementById('usersTableBody').innerHTML = paginated.map(u => `
+        <tr>
+          <td class="fw-bold">${escapeHTML(u.fullName)}</td>
+          <td dir="ltr" class="text-start">${escapeHTML(u.email)}</td>
+          <td>
+            ${u.role === 'Admin'
+              ? '<span class="badge bg-dark">مدیر سیستم (Admin)</span>'
+              : '<span class="badge bg-primary-subtle text-primary border border-primary-subtle">پژوهشگر</span>'}
+          </td>
+          <td>${formatDate(u.createdAt)}</td>
+          <td>
+            ${u.isActive
+              ? '<span class="badge bg-success">فعال</span>'
+              : '<span class="badge bg-danger">مسدود شده</span>'}
+          </td>
+          <td class="text-center">
+            ${u.role === 'Admin' ? '<span class="text-muted small">غیرقابل تغییر</span>' : `
+              <button type="button" class="btn btn-sm ${u.isActive ? 'btn-outline-danger' : 'btn-outline-success'}"
+                onclick="toggleUserActive(${u.id})">
+                ${u.isActive ? 'مسدود کردن حساب' : 'فعال‌سازی مجدد'}
+              </button>
+            `}
+          </td>
+        </tr>
+      `).join('');
+
+      document.getElementById('usersPaginationInfo').textContent = `نمایش ${paginated.length} از ${filtered.length} کاربر`;
+      const controls = document.getElementById('usersPaginationControls');
+      controls.innerHTML = '';
+      for (let p = 1; p <= totalPages; p++) {
+        controls.innerHTML += `<li class="page-item ${p === usersPage ? 'active' : ''}"><button class="page-link" onclick="usersPage=${p};renderAll()">${p}</button></li>`;
+      }
+    }
+
+    function toggleUserActive(userId) {
+      const db = PazhoheshyarStore.getDB();
+      const target = db.users.find(u => u.id === Number(userId));
+      if (!target || target.role === 'Admin') return;
+      target.isActive = !target.isActive;
+      PazhoheshyarStore.saveDB(db);
+      showAdminAlert(`وضعیت حساب کاربری «${target.fullName}» به ${target.isActive ? 'فعال' : 'مسدود شده'} تغییر یافت.`, target.isActive ? 'success' : 'warning');
+      renderAll();
+    }
+
+    // رندر مدیریت دسته‌بندی‌ها (FR-14, BR-09)
+    function renderCategories(db) {
+      document.getElementById('categoriesTableBody').innerHTML = db.categories.map(cat => {
+        const count = db.articles.filter(a => a.categoryId === cat.id).length;
+        return `
+          <tr>
+            <td class="fw-bold">${escapeHTML(cat.title)}</td>
+            <td class="text-muted">${escapeHTML(cat.description || '—')}</td>
+            <td class="text-center"><span class="badge bg-secondary">${count} مقاله</span></td>
+            <td class="text-center">
+              <div class="btn-group btn-group-sm">
+                <button type="button" class="btn btn-outline-secondary" onclick="startEditCategory(${cat.id})">ویرایش</button>
+                <button type="button" class="btn btn-outline-danger" onclick="handleDeleteCategory(${cat.id})">حذف</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function startEditCategory(catId) {
+      const cat = PazhoheshyarStore.getCategories().find(c => c.id === catId);
+      if (!cat) return;
+      document.getElementById('categoryFormTitle').textContent = 'ویرایش دسته‌بندی موضوعی';
+      document.getElementById('editCategoryId').value = cat.id;
+      document.getElementById('catTitleInput').value = cat.title;
+      document.getElementById('catDescInput').value = cat.description || '';
+      document.getElementById('catSaveBtn').textContent = 'ذخیره تغییرات';
+      document.getElementById('catCancelEditBtn').classList.remove('d-none');
+    }
+
+    function resetCategoryForm() {
+      document.getElementById('categoryFormTitle').textContent = 'افزودن دسته‌بندی موضوعی جدید';
+      document.getElementById('categoryForm').reset();
+      document.getElementById('editCategoryId').value = '';
+      document.getElementById('catSaveBtn').textContent = 'ثبت دسته‌بندی';
+      document.getElementById('catCancelEditBtn').classList.add('d-none');
+    }
+
+    function handleDeleteCategory(catId) {
+      const res = PazhoheshyarStore.deleteCategory(catId);
+      if (!res.ok) {
+        showAdminAlert(res.message, 'danger');
+        return;
+      }
+      showAdminAlert('دسته‌بندی موضوعی با موفقیت حذف شد.', 'warning');
+      renderAll();
+    }
+
+    // رندر نظارت بر مقالات (بخش ۳.۲ پروپوزال)
+    function renderModeration(db) {
+      const totalPages = Math.max(1, Math.ceil(db.articles.length / PAGE_SIZE));
+      if (modPage > totalPages) modPage = totalPages;
+      const paginated = db.articles.slice((modPage - 1) * PAGE_SIZE, modPage * PAGE_SIZE);
+
+      document.getElementById('moderationTableBody').innerHTML = paginated.map(a => {
+        const owner = db.users.find(u => u.id === a.ownerUserId);
+        const cat = db.categories.find(c => c.id === a.categoryId);
+        const commentsCount = db.comments.filter(c => c.articleId === a.id).length;
+        return `
+          <tr>
+            <td class="fw-bold">${escapeHTML(a.title)}</td>
+            <td>${owner ? escapeHTML(owner.fullName) : '—'}</td>
+            <td><span class="badge bg-light text-dark border">${cat ? escapeHTML(cat.title) : '—'}</span></td>
+            <td class="text-center">${commentsCount} نظر</td>
+            <td class="text-center">
+              <div class="btn-group btn-group-sm">
+                <a href="article-details.html?id=${a.id}" class="btn btn-outline-primary">مشاهده و نظارت نظرات</a>
+                <button type="button" class="btn btn-outline-danger" onclick="handleAdminDeleteArticle(${a.id})">حذف مقاله متخلف</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('modPaginationInfo').textContent = `نمایش ${paginated.length} از ${db.articles.length} مقاله`;
+      const controls = document.getElementById('modPaginationControls');
+      controls.innerHTML = '';
+      for (let p = 1; p <= totalPages; p++) {
+        controls.innerHTML += `<li class="page-item ${p === modPage ? 'active' : ''}"><button class="page-link" onclick="modPage=${p};renderAll()">${p}</button></li>`;
+      }
+    }
+
+    function handleAdminDeleteArticle(articleId) {
+      if (!confirm('آیا از حذف این مقاله به دلیل تخلف مطمئن هستید؟ (عملیات آبشاری BR-04)')) return;
+      const res = PazhoheshyarStore.deleteArticle(articleId, currentUser);
+      if (res.ok) {
+        showAdminAlert('مقاله و متعلقات آن توسط مدیر سیستم حذف شدند.', 'warning');
+        renderAll();
+      }
+    }
+
+    function renderAll() {
+      const db = PazhoheshyarStore.getDB();
+      renderKpiCards(db);
+      renderReports(db);
+      renderUsers(db);
+      renderCategories(db);
+      renderModeration(db);
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await PazhoheshyarStore.init();
+      currentUser = PazhoheshyarStore.requireAuth(['Admin']);
+      if (!currentUser) return;
+
+      PazhoheshyarStore.renderLayout('admin');
+      renderAll();
+
+      document.getElementById('userSearchInput').addEventListener('input', () => {
+        usersPage = 1;
+        renderUsers(PazhoheshyarStore.getDB());
+      });
+
+      document.getElementById('categoryForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('editCategoryId').value;
+        const title = document.getElementById('catTitleInput').value.trim();
+        const desc = document.getElementById('catDescInput').value.trim();
+        if (!title) return;
+
+        if (editId) {
+          PazhoheshyarStore.updateCategory(editId, title, desc);
+          showAdminAlert('دسته‌بندی موضوعی با موفقیت ویرایش شد.');
+        } else {
+          PazhoheshyarStore.addCategory(title, desc);
+          showAdminAlert('دسته‌بندی موضوعی جدید اضافه شد.');
+        }
+        resetCategoryForm();
+        renderAll();
+      });
+    });
+  </script>
+</body>
+</html>
