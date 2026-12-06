@@ -26,11 +26,35 @@ main {
   letter-spacing: -0.3px;
 }
 
-.nav-link.active {
+/* استایل لینک فعال فقط برای نوار ناوبری بالای صفحه */
+.navbar .nav-link.active {
   font-weight: 700;
   color: #ffffff !important;
   background-color: rgba(255, 255, 255, 0.16);
   border-radius: 0.5rem;
+}
+
+/* استایل تب‌های پنل ادمین و صفحات داخلی */
+.nav-tabs .nav-link {
+  color: #334155;
+  background-color: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  margin-left: 0.25rem;
+  border-top-left-radius: 0.6rem;
+  border-top-right-radius: 0.6rem;
+  transition: all 0.15s ease-in-out;
+}
+
+.nav-tabs .nav-link:hover {
+  color: #1e40af;
+  background-color: #e0e7ff;
+}
+
+.nav-tabs .nav-link.active {
+  color: #ffffff !important;
+  background-color: #1e40af !important;
+  border-color: #1e40af !important;
+  font-weight: 700;
 }
 
 .card {

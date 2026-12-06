@@ -4,7 +4,7 @@
       "id": 1,
       "fullName": "امیرحسین حسینی",
       "email": "amir@pazhoheshyar.ir",
-      "password": "123456",
+      "password": "Pass@1234",
       "role": "Researcher",
       "isActive": true,
       "createdAt": "2026-10-05T10:00:00Z"
@@ -13,7 +13,7 @@
       "id": 2,
       "fullName": "دکتر سارا محمدی",
       "email": "mohammadi@qut.ac.ir",
-      "password": "123456",
+      "password": "Pass@1234",
       "role": "Researcher",
       "isActive": true,
       "createdAt": "2026-10-08T14:30:00Z"
@@ -22,7 +22,7 @@
       "id": 3,
       "fullName": "مهدی رضایی",
       "email": "mehdi@pazhoheshyar.ir",
-      "password": "123456",
+      "password": "Pass@1234",
       "role": "Researcher",
       "isActive": true,
       "createdAt": "2026-10-12T09:15:00Z"
@@ -31,7 +31,7 @@
       "id": 4,
       "fullName": "مدیر سیستم (ادمین)",
       "email": "admin@pazhoheshyar.ir",
-      "password": "admin123",
+      "password": "Admin@1234",
       "role": "Admin",
       "isActive": true,
       "createdAt": "2026-10-01T08:00:00Z"

@@ -1,13 +1,13 @@
-const STORAGE_KEY = 'pazhoheshyar_db_v1';
-const SESSION_KEY = 'pazhoheshyar_session_v1';
+const STORAGE_KEY = 'pazhoheshyar_db_v2';
+const SESSION_KEY = 'pazhoheshyar_session_v2';
 
 // داده پشتیبان هم‌ساختار با data/mock-data.json برای اجرای بدون خطا در هر حالت
 const FALLBACK_DATA = {
   users: [
-    { id: 1, fullName: "امیرحسین حسینی", email: "amir@pazhoheshyar.ir", password: "123456", role: "Researcher", isActive: true, createdAt: "2026-10-05T10:00:00Z" },
-    { id: 2, fullName: "دکتر سارا محمدی", email: "mohammadi@qut.ac.ir", password: "123456", role: "Researcher", isActive: true, createdAt: "2026-10-08T14:30:00Z" },
-    { id: 3, fullName: "مهدی رضایی", email: "mehdi@pazhoheshyar.ir", password: "123456", role: "Researcher", isActive: true, createdAt: "2026-10-12T09:15:00Z" },
-    { id: 4, fullName: "مدیر سیستم (ادمین)", email: "admin@pazhoheshyar.ir", password: "admin123", role: "Admin", isActive: true, createdAt: "2026-10-01T08:00:00Z" }
+    { id: 1, fullName: "امیرحسین حسینی", email: "amir@pazhoheshyar.ir", password: "Pass@1234", role: "Researcher", isActive: true, createdAt: "2026-10-05T10:00:00Z" },
+    { id: 2, fullName: "دکتر سارا محمدی", email: "mohammadi@qut.ac.ir", password: "Pass@1234", role: "Researcher", isActive: true, createdAt: "2026-10-08T14:30:00Z" },
+    { id: 3, fullName: "مهدی رضایی", email: "mehdi@pazhoheshyar.ir", password: "Pass@1234", role: "Researcher", isActive: true, createdAt: "2026-10-12T09:15:00Z" },
+    { id: 4, fullName: "مدیر سیستم (ادمین)", email: "admin@pazhoheshyar.ir", password: "Admin@1234", role: "Admin", isActive: true, createdAt: "2026-10-01T08:00:00Z" }
   ],
   categories: [
     { id: 1, title: "هوش مصنوعی و یادگیری ماشین", description: "مقالات مرتبط با الگوریتم‌های یادگیری ماشین، یادگیری عمیق و داده‌کاوی" },
@@ -69,6 +69,12 @@ const PazhoheshyarStore = {
   },
 
   // --- احراز هویت و مدیریت نشست (FR-01, FR-02, FR-13) ---
+  isStrongPassword(password) {
+    if (!password || password.length < 8) return false;
+    const specialCharRegex = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?`~]/;
+    return specialCharRegex.test(password);
+  },
+
   getCurrentUser() {
     const sessionRaw = localStorage.getItem(SESSION_KEY);
     if (!sessionRaw) return null;
@@ -87,6 +93,9 @@ const PazhoheshyarStore = {
     const normalizedEmail = email.trim().toLowerCase();
     if (db.users.some(u => u.email.toLowerCase() === normalizedEmail)) {
       return { ok: false, message: 'این ایمیل قبلاً در سامانه ثبت شده است.' };
+    }
+    if (!this.isStrongPassword(password)) {
+      return { ok: false, message: 'رمز عبور باید حداقل ۸ کاراکتر و شامل حداقل یک کاراکتر خاص (مانند @، #، $ یا !) باشد.' };
     }
     const newUser = {
       id: Date.now(),
