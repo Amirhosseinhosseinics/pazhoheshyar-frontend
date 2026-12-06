@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>پژوهشیار | سامانه مطالعه، خلاصه‌نویسی و ارزیابی مقالات علمی</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="app-navbar"></header>
+
+  <main class="container my-5">
+    <div class="row g-4 align-items-center">
+      <!-- بخش معرفی سامانه -->
+      <div class="col-lg-6">
+        <div class="hero-panel p-4 p-md-5 shadow-sm">
+          <span class="badge bg-warning text-dark mb-3">پلتفرم یکپارچه پژوهشگران و اساتید</span>
+          <h1 class="h2 fw-bold mb-3">مدیریت هوشمند چرخه مطالعه و هم‌فکری روی مقالات علمی</h1>
+          <p class="opacity-75 mb-4 lh-lg">
+            در سامانه <strong>پژوهشیار</strong>، مقالات علمی خود را دسته‌بندی کنید، وضعیت مطالعه را پیگیری نمایید، خلاصه‌های ساختاریافته همراه با فایل ضمیمه بنویسید و با حفظ محرمانگی یادداشت‌های شخصی، مقالات را با استاد راهنما و هم‌کلاسی‌ها به اشتراک بگذارید.
+          </p>
+          <div class="row g-3 text-white small">
+            <div class="col-sm-6">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-check-circle-fill text-warning"></i>
+                <span>کنترل وضعیت مطالعه شخصی و اشتراکی</span>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-shield-lock-fill text-warning"></i>
+                <span>یادداشت‌های شخصی کاملاً محرمانه</span>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-chat-square-quote-fill text-warning"></i>
+                <span>ثبت بازخورد روی کل مقاله یا بخش خاص</span>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-bar-chart-line-fill text-warning"></i>
+                <span>داشبورد تحلیلی و گزارش‌گیری ادمین</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- بخش فرم ورود و ثبت‌نام -->
+      <div class="col-lg-6">
+        <div class="card p-4">
+          <ul class="nav nav-pills nav-fill mb-4 bg-light p-1 rounded-3" id="authTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" id="login-tab" data-bs-toggle="pill" data-bs-target="#login-pane" type="button">
+                ورود به حساب کاربری
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="register-tab" data-bs-toggle="pill" data-bs-target="#register-pane" type="button">
+                ثبت‌نام پژوهشگر جدید
+              </button>
+            </li>
+          </ul>
+
+          <div id="auth-alert"></div>
+
+          <div class="tab-content">
+            <!-- فرم ورود (FR-02) -->
+            <div class="tab-pane fade show active" id="login-pane">
+              <form id="loginForm" novalidate>
+                <div class="mb-3">
+                  <label class="form-label">ایمیل کاربری</label>
+                  <input type="email" class="form-control text-start" dir="ltr" id="loginEmail" placeholder="name@example.com" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">رمز عبور</label>
+                  <input type="password" class="form-control text-start" dir="ltr" id="loginPassword" placeholder="••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">
+                  <i class="bi bi-box-arrow-in-left me-1"></i>ورود به سامانه
+                </button>
+              </form>
+
+              <hr class="my-4">
+              <div class="small text-muted mb-2">ورود سریع با حساب‌های نمونه (Mock Data):</div>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-outline-primary btn-sm" onclick="fillDemoLogin('amir@pazhoheshyar.ir', '123456')">
+                  پژوهشگر ۱ (امیرحسین)
+                </button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="fillDemoLogin('mohammadi@qut.ac.ir', '123456')">
+                  پژوهشگر ۲ (دکتر محمدی)
+                </button>
+                <button type="button" class="btn btn-outline-dark btn-sm" onclick="fillDemoLogin('admin@pazhoheshyar.ir', 'admin123')">
+                  مدیر سیستم (Admin)
+                </button>
+              </div>
+            </div>
+
+            <!-- فرم ثبت‌نام (FR-01) -->
+            <div class="tab-pane fade" id="register-pane">
+              <form id="registerForm" novalidate>
+                <div class="mb-3">
+                  <label class="form-label">نام و نام خانوادگی</label>
+                  <input type="text" class="form-control" id="regFullName" placeholder="مثلاً: علی کریمی" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">ایمیل یکتا</label>
+                  <input type="email" class="form-control text-start" dir="ltr" id="regEmail" placeholder="ali@university.ac.ir" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">رمز عبور (حداقل ۶ کاراکتر)</label>
+                  <input type="password" class="form-control text-start" dir="ltr" id="regPassword" minlength="6" required>
+                </div>
+                <button type="submit" class="btn btn-success w-100 py-2 fw-bold">
+                  <i class="bi bi-person-plus me-1"></i>ایجاد حساب پژوهشگر
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/store.js"></script>
+  <script>
+    function showAlert(message, type = 'danger') {
+      document.getElementById('auth-alert').innerHTML = `
+        <div class="alert alert-${type} alert-dismissible fade show py-2 small" role="alert">
+          ${message}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      `;
+    }
+
+    function fillDemoLogin(email, pass) {
+      document.getElementById('loginEmail').value = email;
+      document.getElementById('loginPassword').value = pass;
+    }
+
+    function redirectByRole(user) {
+      window.location.href = user.role === 'Admin' ? 'admin.html' : 'dashboard.html';
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await PazhoheshyarStore.init();
+      const existingUser = PazhoheshyarStore.getCurrentUser();
+      if (existingUser) {
+        redirectByRole(existingUser);
+        return;
+      }
+      PazhoheshyarStore.renderLayout('home');
+
+      document.getElementById('loginForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+        if (!email || !password) {
+          showAlert('لطفاً ایمیل و رمز عبور را وارد کنید.');
+          return;
+        }
+        const res = PazhoheshyarStore.login(email, password);
+        if (!res.ok) {
+          showAlert(res.message);
+          return;
+        }
+        redirectByRole(res.user);
+      });
+
+      document.getElementById('registerForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fullName = document.getElementById('regFullName').value;
+        const email = document.getElementById('regEmail').value;
+        const password = document.getElementById('regPassword').value;
+        if (fullName.trim().length < 3) {
+          showAlert('لطفاً نام و نام خانوادگی معتبر وارد کنید.');
+          return;
+        }
+        if (!email.includes('@')) {
+          showAlert('فرمت ایمیل وارد شده معتبر نیست.');
+          return;
+        }
+        if (password.length < 6) {
+          showAlert('رمز عبور باید حداقل ۶ کاراکتر باشد.');
+          return;
+        }
+        const res = PazhoheshyarStore.register({ fullName, email, password });
+        if (!res.ok) {
+          showAlert(res.message);
+          return;
+        }
+        redirectByRole(res.user);
+      });
+    });
+  </script>
+</body>
+</html>
