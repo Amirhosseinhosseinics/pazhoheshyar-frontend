@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>جزئیات مقاله و مطالعه مشترک | پژوهشیار</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="app-navbar"></header>
+
+  <main class="container my-4">
+    <!-- مسیر بازگشت -->
+    <div class="mb-3" id="backNavContainer"></div>
+
+    <div id="details-alert"></div>
+
+    <!-- محتوای اصلی صفحه جزئیات -->
+    <div id="articleDetailsContainer"></div>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/store.js"></script>
+  <script>
+    let currentUser = null;
+    let articleId = null;
+    const MAX_FILE_BYTES = 20 * 1024 * 1024; // ۲۰ مگابایت (بخش ۳.۵ پروپوزال)
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatDate(isoStr) {
+      if (!isoStr) return '';
+      try {
+        return new Date(isoStr).toLocaleDateString('fa-IR', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      } catch {
+        return isoStr;
+      }
+    }
+
+    function showDetailsAlert(message, type = 'success') {
+      document.getElementById('details-alert').innerHTML = `
+        <div class="alert alert-${type} alert-dismissible fade show py-2 small" role="alert">
+          ${message}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      `;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function getArticleIdFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const id = Number(params.get('id'));
+      return Number.isFinite(id) && id > 0 ? id : null;
+    }
+
+    function simulateDownload(fileNameOrPath) {
+      alert(`دریافت فایل در محیط شبیه‌سازی فاز دوم:\nمسیر فایل: ${fileNameOrPath}\n(در فاز اتصال به سرور ASP.NET Core، فایل پس از بررسی مجوز دسترسی دانلود می‌شود.)`);
+    }
+
+    function renderPage() {
+      const db = PazhoheshyarStore.getDB();
+      const article = db.articles.find(a => a.id === articleId);
+      const container = document.getElementById('articleDetailsContainer');
+      const backNav = document.getElementById('backNavContainer');
+
+      if (!article) {
+        backNav.innerHTML = `<a href="dashboard.html" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-right me-1"></i>بازگشت به داشبورد</a>`;
+        container.innerHTML = `
+          <div class="alert alert-danger">
+            مقاله مورد نظر یافت نشد یا توسط صاحب آن حذف شده است.
+          </div>
+        `;
+        return;
+      }
+
+      const isOwner = article.ownerUserId === currentUser.id;
+      const shareRecord = db.articleShares.find(s => s.articleId === article.id && s.recipientId === currentUser.id);
+      const isRecipient = Boolean(shareRecord);
+      const isAdmin = currentUser.role === 'Admin';
+
+      // کنترل دسترسی غیرمجاز (IDOR - بخش ۳.۲ و ۳.۵ پروپوزال)
+      if (!isOwner && !isRecipient && !isAdmin) {
+        backNav.innerHTML = `<a href="dashboard.html" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-right me-1"></i>بازگشت به داشبورد</a>`;
+        container.innerHTML = `
+          <div class="alert alert-danger">
+            <i class="bi bi-shield-exclamation me-1"></i>
+            <strong>عدم دسترسی:</strong> این مقاله خصوصی است و با حساب کاربری شما به اشتراک گذاشته نشده است.
+          </div>
+        `;
+        return;
+      }
+
+      // تنظیم دکمه بازگشت متناسب با نقش
+      if (isAdmin) {
+        backNav.innerHTML = `<a href="admin.html" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-right me-1"></i>بازگشت به پنل مدیریت</a>`;
+      } else if (isOwner) {
+        backNav.innerHTML = `<a href="dashboard.html" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-right me-1"></i>بازگشت به کتابخانه من</a>`;
+      } else {
+        backNav.innerHTML = `<a href="shared-articles.html" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-right me-1"></i>بازگشت به مقالات اشتراکی</a>`;
+      }
+
+      const ownerUser = db.users.find(u => u.id === article.ownerUserId);
+      const category = db.categories.find(c => c.id === article.categoryId);
+      const summary = db.summaries.find(s => s.articleId === article.id);
+      const myNotes = PazhoheshyarStore.getMyPersonalNotes(article.id, currentUser.id);
+      const articleComments = db.comments
+        .filter(c => c.articleId === article.id)
+        .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+      const sharesList = db.articleShares.filter(s => s.articleId === article.id);
+
+      // نشانگر نقش کاربر در این مقاله
+      let roleBanner = '';
+      if (isOwner) {
+        roleBanner = `<span class="badge bg-primary"><i class="bi bi-person-check me-1"></i>شما صاحب این مقاله هستید (دسترسی کامل)</span>`;
+      } else if (isRecipient) {
+        roleBanner = `<span class="badge bg-info text-dark"><i class="bi bi-share me-1"></i>مقاله اشتراکی از طرف ${escapeHTML(ownerUser ? ownerUser.fullName : '')} (مشاهده فقط‌خواندنی + مطالعه مستقل)</span>`;
+      } else if (isAdmin) {
+        roleBanner = `<span class="badge bg-dark"><i class="bi bi-shield-lock me-1"></i>نمای نظارتی مدیر سیستم (Admin)</span>`;
+      }
+
+      // وضعیت مطالعه فعال برای کاربر فعلی (قانون BR-06)
+      let readingStatusBlock = '';
+      if (isOwner) {
+        readingStatusBlock = `
+          <div>
+            <label class="form-label small text-muted mb-1">وضعیت مطالعه من (صاحب مقاله):</label>
+            <select class="form-select form-select-sm badge-status-${article.ownerReadingStatus}" onchange="handleOwnerStatus(this.value)">
+              <option value="ToRead" ${article.ownerReadingStatus === 'ToRead' ? 'selected' : ''}>در صف مطالعه</option>
+              <option value="Reading" ${article.ownerReadingStatus === 'Reading' ? 'selected' : ''}>در حال مطالعه</option>
+              <option value="Completed" ${article.ownerReadingStatus === 'Completed' ? 'selected' : ''}>تمام شده</option>
+            </select>
+          </div>
+        `;
+      } else if (isRecipient) {
+        readingStatusBlock = `
+          <div>
+            <label class="form-label small text-muted mb-1">وضعیت مطالعه مستقل من (قانون BR-06):</label>
+            <select class="form-select form-select-sm badge-status-${shareRecord.recipientReadingStatus}" onchange="handleRecipientStatus(${shareRecord.id}, this.value)">
+              <option value="ToRead" ${shareRecord.recipientReadingStatus === 'ToRead' ? 'selected' : ''}>در صف مطالعه</option>
+              <option value="Reading" ${shareRecord.recipientReadingStatus === 'Reading' ? 'selected' : ''}>در حال مطالعه</option>
+              <option value="Completed" ${shareRecord.recipientReadingStatus === 'Completed' ? 'selected' : ''}>تمام شده</option>
+            </select>
+          </div>
+        `;
+      }
+
+      // بخش خلاصه‌نویسی و ضمیمه (FR-07, BR-03)
+      let summaryHtml = '';
+      if (isOwner) {
+        summaryHtml = `
+          <form id="summaryForm">
+            <div class="mb-3">
+              <label class="form-label small fw-bold">متن خلاصه علمی مقاله</label>
+              <textarea class="form-control" id="summaryContent" rows="5" placeholder="نکات کلیدی، روش‌شناسی و نتایج مقاله را اینجا بنویسید...">${summary ? escapeHTML(summary.content) : ''}</textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">فایل ضمیمه خلاصه (اختیاری - فقط .pdf یا .docx تا ۲۰ مگابایت)</label>
+              <input type="file" class="form-control form-control-sm" id="summaryAttachment" accept=".pdf,.docx">
+              ${summary && summary.attachmentFileName ? `
+                <div class="mt-2 small text-success d-flex align-items-center justify-content-between bg-light p-2 rounded border">
+                  <span><i class="bi bi-paperclip me-1"></i>ضمیمه فعلی: <strong>${escapeHTML(summary.attachmentFileName)}</strong></span>
+                  <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" onclick="simulateDownload('${escapeHTML(summary.attachmentFilePath)}')">دانلود ضمیمه</button>
+                </div>
+              ` : ''}
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm px-4 fw-bold">
+              <i class="bi bi-save me-1"></i>ذخیره خلاصه و ضمیمه
+            </button>
+          </form>
+        `;
+      } else {
+        // گیرنده اشتراک یا ادمین: فقط خواندنی (BR-03)
+        summaryHtml = summary && summary.content ? `
+          <div class="p-3 bg-light rounded-3 border lh-lg mb-3" style="white-space: pre-line;">${escapeHTML(summary.content)}</div>
+          ${summary.attachmentFileName ? `
+            <div class="d-flex align-items-center justify-content-between bg-white p-2 rounded border small">
+              <span><i class="bi bi-file-earmark-arrow-down text-primary me-1"></i>فایل ضمیمه خلاصه: <strong>${escapeHTML(summary.attachmentFileName)}</strong></span>
+              <button type="button" class="btn btn-outline-primary btn-sm" onclick="simulateDownload('${escapeHTML(summary.attachmentFilePath)}')">
+                دانلود ضمیمه
+              </button>
+            </div>
+          ` : ''}
+          <div class="small text-muted mt-2">آخرین به‌روزرسانی خلاصه: ${formatDate(summary.updatedAt)}</div>
+        ` : `
+          <div class="text-muted small py-3 text-center bg-light rounded">
+            هنوز خلاصه‌ای توسط صاحب مقاله برای این منبع ثبت نشده است.
+          </div>
+        `;
+      }
+
+      // بخش یادداشت‌های شخصی محرمانه (FR-08, BR-02) - برای ادمین مخفی طبق جدول نقش‌ها
+      let personalNotesSection = '';
+      if (!isAdmin) {
+        const notesListHtml = myNotes.length === 0
+          ? `<div class="text-muted small text-center py-2">هنوز یادداشت شخصی برای این مقاله ثبت نکرده‌اید.</div>`
+          : myNotes.map(note => `
+              <div class="p-2 bg-white rounded border mb-2" id="note-card-${note.id}">
+                <div class="small mb-2" style="white-space: pre-line;" id="note-text-${note.id}">${escapeHTML(note.privateText)}</div>
+                <div class="d-flex justify-content-between align-items-center border-top pt-1">
+                  <span class="text-muted" style="font-size: 0.75rem;">${formatDate(note.updatedAt)}</span>
+                  <div class="btn-group btn-group-sm">
+                    <button type="button" class="btn btn-link text-secondary p-0 me-2 text-decoration-none small" onclick="editNotePrompt(${note.id})">ویرایش</button>
+                    <button type="button" class="btn btn-link text-danger p-0 text-decoration-none small" onclick="deleteNote(${note.id})">حذف</button>
+                  </div>
+                </div>
+              </div>
+            `).join('');
+
+        personalNotesSection = `
+          <div class="card p-3 mb-4 private-note-box">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <h5 class="h6 fw-bold mb-0 text-dark">
+                <i class="bi bi-lock-fill text-warning me-1"></i>یادداشت‌های شخصی من (محرمانه)
+              </h5>
+              <span class="badge bg-warning text-dark">قانون BR-02</span>
+            </div>
+            <p class="small text-muted mb-3">
+              این یادداشت‌ها کاملاً خصوصی هستند و حتی برای ${isOwner ? 'گیرندگان اشتراک یا مدیر سیستم' : 'صاحب مقاله یا مدیر سیستم'} قابل مشاهده نیستند.
+            </p>
+            <form id="personalNoteForm" class="mb-3">
+              <div class="mb-2">
+                <textarea class="form-control form-control-sm" id="newNoteText" rows="2" placeholder="نکته یا یادداشت شخصی خود را بنویسید..." required></textarea>
+              </div>
+              <button type="submit" class="btn btn-warning btn-sm fw-bold w-100">
+                <i class="bi bi-plus-circle me-1"></i>افزودن یادداشت شخصی
+              </button>
+            </form>
+            <div>${notesListHtml}</div>
+          </div>
+        `;
+      }
+
+      // بخش اشتراک‌گذاری مقاله (FR-09, BR-05, BR-08) - فقط برای صاحب مقاله
+      let sharingSection = '';
+      if (isOwner) {
+        const sharesRows = sharesList.length === 0
+          ? `<div class="text-muted small text-center py-2">این مقاله هنوز با پژوهشگر دیگری به اشتراک گذاشته نشده است.</div>`
+          : sharesList.map(sh => {
+              const recUser = db.users.find(u => u.id === sh.recipientId);
+              return `
+                <div class="d-flex justify-content-between align-items-center p-2 bg-light rounded border mb-2">
+                  <div>
+                    <div class="fw-bold small">${recUser ? escapeHTML(recUser.fullName) : 'کاربر'}</div>
+                    <div class="text-muted" style="font-size: 0.75rem;" dir="ltr">${recUser ? escapeHTML(recUser.email) : ''}</div>
+                    <span class="badge badge-status-${sh.recipientReadingStatus} mt-1">
+                      وضعیت مطالعه گیرنده: ${PazhoheshyarStore.getStatusLabel(sh.recipientReadingStatus)}
+                    </span>
+                  </div>
+                  <button type="button" class="btn btn-outline-danger btn-sm" onclick="handleRevokeShare(${sh.id})" title="لغو اشتراک">
+                    <i class="bi bi-x-circle me-1"></i>لغو
+                  </button>
+                </div>
+              `;
+            }).join('');
+
+        sharingSection = `
+          <div class="card p-3 mb-4">
+            <h5 class="h6 fw-bold mb-2">
+              <i class="bi bi-people-fill text-primary me-1"></i>اشتراک‌گذاری مطالعه مشترک (FR-09)
+            </h5>
+            <p class="small text-muted mb-3">
+              ایمیل استاد راهنما یا هم‌کلاسی عضو سامانه را وارد کنید (مثلاً: <code>mohammadi@qut.ac.ir</code> یا <code>mehdi@pazhoheshyar.ir</code>).
+            </p>
+            <form id="shareForm" class="input-group input-group-sm mb-3">
+              <input type="email" class="form-control text-start" dir="ltr" id="shareEmailInput" placeholder="user@example.com" required>
+              <button type="submit" class="btn btn-primary fw-bold">اشتراک‌گذاری</button>
+            </form>
+            <div>${sharesRows}</div>
+          </div>
+        `;
+      }
+
+      // لیست نظرات و بازخوردها (FR-11, FR-12, BR-09)
+      const commentsHtml = articleComments.length === 0
+        ? `<div class="text-muted small text-center py-3">هنوز نظری روی این مقاله ثبت نشده است. اولین دیدگاه علمی را ثبت کنید.</div>`
+        : articleComments.map(c => {
+            const author = db.users.find(u => u.id === c.userId);
+            const isCommentAuthor = c.userId === currentUser.id;
+            const canDeleteComment = isCommentAuthor || isOwner || isAdmin; // قانون BR-09
+            const isArticleOwnerAuthor = author && author.id === article.ownerUserId;
+
+            return `
+              <div class="p-3 bg-light rounded-3 border mb-2">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                  <div>
+                    <span class="fw-bold small">${author ? escapeHTML(author.fullName) : 'کاربر'}</span>
+                    ${isArticleOwnerAuthor
+                      ? '<span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1">صاحب مقاله</span>'
+                      : '<span class="badge bg-secondary-subtle text-secondary border ms-1">مشارکت‌کننده</span>'}
+                    ${c.targetSection ? `
+                      <span class="badge section-comment-badge ms-1">
+                        <i class="bi bi-bookmark-fill me-1"></i>بخش: ${escapeHTML(c.targetSection)}
+                      </span>
+                    ` : ''}
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="text-muted" style="font-size: 0.75rem;">${formatDate(c.createdAt)}</span>
+                    ${isCommentAuthor ? `
+                      <button type="button" class="btn btn-link btn-sm p-0 text-secondary text-decoration-none" onclick="handleEditComment(${c.id})">
+                        ویرایش
+                      </button>
+                    ` : ''}
+                    ${canDeleteComment ? `
+                      <button type="button" class="btn btn-link btn-sm p-0 text-danger text-decoration-none" onclick="handleDeleteComment(${c.id})">
+                        حذف
+                      </button>
+                    ` : ''}
+                  </div>
+                </div>
+                <div class="small text-dark" style="white-space: pre-line;" id="comment-text-${c.id}">${escapeHTML(c.commentText)}</div>
+              </div>
+            `;
+          }).join('');
+
+      container.innerHTML = `
+        <!-- کارت مشخصات کتاب‌شناختی مقاله -->
+        <div class="card p-4 mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+            <div>
+              ${roleBanner}
+              <span class="badge bg-light text-dark border ms-1">${category ? escapeHTML(category.title) : 'بدون دسته'}</span>
+            </div>
+            ${readingStatusBlock}
+          </div>
+
+          <h1 class="h4 fw-bold mb-2">${escapeHTML(article.title)}</h1>
+          <div class="text-muted small mb-3">
+            <span class="me-3"><i class="bi bi-pen me-1"></i>نویسندگان: <strong>${escapeHTML(article.authors)}</strong></span>
+            <span class="me-3"><i class="bi bi-calendar3 me-1"></i>سال انتشار: <strong>${article.publishYear}</strong></span>
+            ${article.doi ? `<span dir="ltr"><i class="bi bi-upc-scan me-1"></i>DOI: <code>${escapeHTML(article.doi)}</code></span>` : ''}
+          </div>
+
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-3 border-top">
+            <div class="small text-muted">
+              ثبت‌شده توسط: <strong>${ownerUser ? escapeHTML(ownerUser.fullName) : 'نامشخص'}</strong>
+              | تاریخ ثبت: ${formatDate(article.createdAt)}
+            </div>
+            <div>
+              ${article.filePathOrUrl.startsWith('http') ? `
+                <a href="${escapeHTML(article.filePathOrUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm">
+                  <i class="bi bi-box-arrow-up-right me-1"></i>مشاهده لینک مقاله
+                </a>
+              ` : `
+                <button type="button" class="btn btn-outline-primary btn-sm" onclick="simulateDownload('${escapeHTML(article.filePathOrUrl)}')">
+                  <i class="bi bi-file-earmark-pdf me-1"></i>دانلود فایل اصل مقاله (${escapeHTML(article.fileName || 'PDF')})
+                </button>
+              `}
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <!-- ستون اصلی: خلاصه و نظرات -->
+          <div class="col-lg-7">
+            <!-- کارت خلاصه‌نویسی -->
+            <div class="card p-4 mb-4">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0"><i class="bi bi-file-text text-primary me-1"></i>خلاصه علمی مقاله (FR-07)</h2>
+                ${!isOwner ? '<span class="badge bg-light text-muted border">فقط خواندنی (قانون BR-03)</span>' : ''}
+              </div>
+              ${summaryHtml}
+            </div>
+
+            <!-- کارت ثبت نظر و بازخورد علمی (FR-11, FR-12) -->
+            <div class="card p-4">
+              <h2 class="h5 fw-bold mb-3"><i class="bi bi-chat-left-text text-primary me-1"></i>نظرات و مباحثه علمی (${articleComments.length})</h2>
+
+              <form id="commentForm" class="mb-4 p-3 bg-light rounded-3 border">
+                <div class="mb-2">
+                  <label class="form-label small fw-bold">بخش یا شماره صفحه مورد نظر (اختیاری - قابلیت FR-12)</label>
+                  <input type="text" class="form-control form-control-sm" id="commentTargetSection" placeholder="مثلاً: بخش ۳.۲ روش‌شناسی - صفحه ۵ (برای نظر روی کل مقاله خالی بگذارید)">
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-bold">متن نظر یا بازخورد علمی <span class="text-danger">*</span></label>
+                  <textarea class="form-control form-control-sm" id="commentTextInput" rows="3" placeholder="دیدگاه، نقد یا پرسش علمی خود را درباره این مقاله بنویسید..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm px-4 fw-bold">
+                  <i class="bi bi-send me-1"></i>ثبت نظر
+                </button>
+              </form>
+
+              <div>${commentsHtml}</div>
+            </div>
+          </div>
+
+          <!-- ستون کناری: یادداشت شخصی و اشتراک‌گذاری -->
+          <div class="col-lg-5">
+            ${personalNotesSection}
+            ${sharingSection}
+          </div>
+        </div>
+      `;
+
+      bindEvents();
+    }
+
+    function bindEvents() {
+      const summaryForm = document.getElementById('summaryForm');
+      if (summaryForm) {
+        summaryForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const content = document.getElementById('summaryContent').value.trim();
+          const fileInput = document.getElementById('summaryAttachment');
+          if (!content) {
+            showDetailsAlert('متن خلاصه نمی‌تواند خالی باشد.', 'danger');
+            return;
+          }
+
+          let attachmentData = null;
+          if (fileInput && fileInput.files && fileInput.files.length > 0) {
+            const file = fileInput.files[0];
+            const ext = file.name.split('.').pop().toLowerCase();
+            if (ext !== 'pdf' && ext !== 'docx') {
+              showDetailsAlert('فرمت ضمیمه نامعتبر است. فقط فایل‌های .pdf و .docx مجاز هستند.', 'danger');
+              return;
+            }
+            if (file.size > MAX_FILE_BYTES) {
+              showDetailsAlert('حجم فایل ضمیمه بیش از ۲۰ مگابایت است.', 'danger');
+              return;
+            }
+            attachmentData = {
+              fileName: file.name,
+              fileType: ext,
+              fileSizeBytes: file.size
+            };
+          }
+
+          const res = PazhoheshyarStore.saveSummary(articleId, currentUser.id, content, attachmentData);
+          if (!res.ok) {
+            showDetailsAlert(res.message, 'danger');
+            return;
+          }
+          showDetailsAlert('خلاصه مقاله و فایل ضمیمه با موفقیت ذخیره شد.');
+          renderPage();
+        });
+      }
+
+      const personalNoteForm = document.getElementById('personalNoteForm');
+      if (personalNoteForm) {
+        personalNoteForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const text = document.getElementById('newNoteText').value.trim();
+          if (!text) return;
+          PazhoheshyarStore.addPersonalNote(articleId, currentUser.id, text);
+          showDetailsAlert('یادداشت شخصی شما به صورت محرمانه ثبت شد.');
+          renderPage();
+        });
+      }
+
+      const shareForm = document.getElementById('shareForm');
+      if (shareForm) {
+        shareForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const email = document.getElementById('shareEmailInput').value.trim();
+          if (!email) return;
+          const res = PazhoheshyarStore.shareArticle(articleId, currentUser.id, email);
+          if (!res.ok) {
+            showDetailsAlert(res.message, 'danger');
+            return;
+          }
+          showDetailsAlert(res.message);
+          renderPage();
+        });
+      }
+
+      const commentForm = document.getElementById('commentForm');
+      if (commentForm) {
+        commentForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const text = document.getElementById('commentTextInput').value.trim();
+          const section = document.getElementById('commentTargetSection').value.trim();
+          if (!text) {
+            showDetailsAlert('لطفاً متن نظر خود را وارد کنید.', 'danger');
+            return;
+          }
+          PazhoheshyarStore.addComment(articleId, currentUser.id, text, section || null);
+          showDetailsAlert('نظر علمی شما با موفقیت ثبت شد.');
+          renderPage();
+        });
+      }
+    }
+
+    function handleOwnerStatus(newStatus) {
+      PazhoheshyarStore.updateOwnerReadingStatus(articleId, currentUser.id, newStatus);
+      showDetailsAlert(`وضعیت مطالعه شما به «${PazhoheshyarStore.getStatusLabel(newStatus)}» تغییر یافت.`);
+      renderPage();
+    }
+
+    function handleRecipientStatus(shareId, newStatus) {
+      PazhoheshyarStore.updateRecipientReadingStatus(shareId, currentUser.id, newStatus);
+      showDetailsAlert(`وضعیت مطالعه مستقل شما به «${PazhoheshyarStore.getStatusLabel(newStatus)}» تغییر یافت.`);
+      renderPage();
+    }
+
+    function editNotePrompt(noteId) {
+      const currentText = document.getElementById(`note-text-${noteId}`).textContent;
+      const updated = prompt('ویرایش یادداشت شخصی محرمانه:', currentText);
+      if (updated === null || !updated.trim()) return;
+      PazhoheshyarStore.updatePersonalNote(noteId, currentUser.id, updated);
+      showDetailsAlert('یادداشت شخصی ویرایش شد.');
+      renderPage();
+    }
+
+    function deleteNote(noteId) {
+      if (!confirm('آیا از حذف این یادداشت شخصی مطمئن هستید؟')) return;
+      PazhoheshyarStore.deletePersonalNote(noteId, currentUser.id);
+      showDetailsAlert('یادداشت شخصی حذف شد.', 'warning');
+      renderPage();
+    }
+
+    function handleRevokeShare(shareId) {
+      if (!confirm('آیا از لغو اشتراک این کاربر مطمئن هستید؟\nتوجه (قانون BR-05): با لغو اشتراک، دسترسی این کاربر فوراً قطع شده و یادداشت‌های شخصی او روی این مقاله حذف می‌شوند.')) return;
+      const res = PazhoheshyarStore.revokeShare(shareId, currentUser.id);
+      if (res.ok) {
+        showDetailsAlert('اشتراک کاربر لغو شد و دسترسی او به مقاله قطع گردید.', 'warning');
+        renderPage();
+      }
+    }
+
+    function handleEditComment(commentId) {
+      const currentText = document.getElementById(`comment-text-${commentId}`).textContent;
+      const updated = prompt('ویرایش متن نظر (قانون BR-09):', currentText);
+      if (updated === null || !updated.trim()) return;
+      const res = PazhoheshyarStore.updateComment(commentId, currentUser.id, updated);
+      if (!res.ok) {
+        showDetailsAlert(res.message, 'danger');
+        return;
+      }
+      showDetailsAlert('متن نظر با موفقیت ویرایش شد.');
+      renderPage();
+    }
+
+    function handleDeleteComment(commentId) {
+      if (!confirm('آیا از حذف این نظر مطمئن هستید؟')) return;
+      const res = PazhoheshyarStore.deleteComment(commentId, currentUser);
+      if (!res.ok) {
+        showDetailsAlert(res.message, 'danger');
+        return;
+      }
+      showDetailsAlert('نظر با موفقیت حذف شد.', 'warning');
+      renderPage();
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await PazhoheshyarStore.init();
+      currentUser = PazhoheshyarStore.requireAuth();
+      if (!currentUser) return;
+
+      PazhoheshyarStore.renderLayout('');
+      articleId = getArticleIdFromUrl();
+      renderPage();
+    });
+  </script>
+</body>
+</html>
