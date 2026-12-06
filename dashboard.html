@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>داشبورد مقالات من | پژوهشیار</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="app-navbar"></header>
+
+  <main class="container my-4">
+    <!-- سربرگ و دکمه ثبت مقاله جدید -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+      <div>
+        <h1 class="h3 fw-bold mb-1">کتابخانه و داشبورد مقالات من</h1>
+        <p class="text-muted small mb-0">مدیریت مقالات علمی، پیگیری وضعیت مطالعه و دسترسی به خلاصه‌ها و اشتراک‌ها</p>
+      </div>
+      <button class="btn btn-primary fw-bold px-4" onclick="openArticleModal()">
+        <i class="bi bi-plus-lg me-1"></i>افزودن مقاله جدید
+      </button>
+    </div>
+
+    <div id="dashboard-alert"></div>
+
+    <!-- کارت‌های آمار وضعیت مطالعه -->
+    <div class="row g-3 mb-4" id="stats-cards"></div>
+
+    <!-- بخش جست‌وجو و فیلتر ترکیبی (FR-06) -->
+    <div class="card p-3 mb-4">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-5">
+          <label class="form-label small fw-bold">جست‌وجو در مقالات (عنوان، نویسنده، DOI یا متن خلاصه)</label>
+          <div class="input-group">
+            <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+            <input type="text" class="form-control" id="searchInput" placeholder="عبارت مورد نظر را بنویسید...">
+          </div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold">فیلتر دسته‌بندی موضوعی</label>
+          <select class="form-select" id="categoryFilter">
+            <option value="">همه دسته‌بندی‌ها</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-bold">وضعیت مطالعه</label>
+          <select class="form-select" id="statusFilter">
+            <option value="">همه وضعیت‌ها</option>
+            <option value="ToRead">در صف مطالعه</option>
+            <option value="Reading">در حال مطالعه</option>
+            <option value="Completed">تمام شده</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <button type="button" class="btn btn-outline-secondary w-100" onclick="resetFilters()">
+            <i class="bi bi-arrow-counterclockwise me-1"></i>پاک‌سازی فیلتر
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- جدول فهرست مقالات -->
+    <div class="card overflow-hidden">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>عنوان مقاله و نویسندگان</th>
+              <th>دسته‌بندی</th>
+              <th>سال / DOI</th>
+              <th>وضعیت مطالعه (FR-05)</th>
+              <th>اشتراک / خلاصه</th>
+              <th class="text-center">عملیات</th>
+            </tr>
+          </thead>
+          <tbody id="articlesTableBody"></tbody>
+        </table>
+      </div>
+      <!-- صفحه‌بندی ۱۰ رکورد در هر صفحه (بخش ۳.۵ پروپوزال) -->
+      <div class="card-footer bg-white d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 py-3">
+        <div class="small text-muted" id="paginationInfo"></div>
+        <nav>
+          <ul class="pagination pagination-sm mb-0" id="paginationControls"></ul>
+        </nav>
+      </div>
+    </div>
+  </main>
+
+  <!-- مودال ثبت و ویرایش مقاله (FR-03, FR-04) -->
+  <div class="modal fade" id="articleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <form id="articleForm" novalidate>
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold" id="articleModalTitle">ثبت مقاله جدید</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div id="modal-alert"></div>
+            <input type="hidden" id="editArticleId">
+
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label fw-bold">عنوان مقاله <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="articleTitle" placeholder="مثلاً: Attention Is All You Need" required>
+              </div>
+              <div class="col-md-8">
+                <label class="form-label fw-bold">نویسندگان <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="articleAuthors" placeholder="نام نویسندگان را با ویرگول جدا کنید" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-bold">سال انتشار <span class="text-danger">*</span></label>
+                <input type="number" class="form-control text-start" dir="ltr" id="articleYear" min="1950" max="2026" value="2026" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-bold">دسته‌بندی موضوعی <span class="text-danger">*</span></label>
+                <select class="form-select" id="articleCategory" required></select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-bold">شناسه DOI (اختیاری - یکتا برای هر کاربر)</label>
+                <input type="text" class="form-control text-start" dir="ltr" id="articleDoi" placeholder="10.1145/xxxxxxx">
+              </div>
+
+              <div class="col-12">
+                <hr class="my-1">
+                <label class="form-label fw-bold">منبع مقاله (بارگذاری فایل PDF/DOCX یا لینک اینترنتی)</label>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small text-muted">انتخاب فایل مقاله (فقط .pdf یا .docx - حداکثر ۲۰ مگابایت)</label>
+                <input type="file" class="form-control" id="articleFile" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small text-muted">یا وارد کردن لینک مستقیم مقاله (URL)</label>
+                <input type="url" class="form-control text-start" dir="ltr" id="articleUrl" placeholder="https://doi.org/...">
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">انصراف</button>
+            <button type="submit" class="btn btn-primary fw-bold px-4" id="saveArticleBtn">ذخیره مقاله</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/store.js"></script>
+  <script>
+    let currentUser = null;
+    let articleModalInstance = null;
+    let currentPage = 1;
+    const PAGE_SIZE = 10; // مطابق بخش ۳.۵ پروپوزال: صفحه‌بندی ۱۰ رکورد در هر صفحه
+    const MAX_FILE_BYTES = 20 * 1024 * 1024; // حداکثر ۲۰ مگابایت
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showPageAlert(message, type = 'success') {
+      document.getElementById('dashboard-alert').innerHTML = `
+        <div class="alert alert-${type} alert-dismissible fade show py-2 small" role="alert">
+          ${message}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      `;
+    }
+
+    function showModalAlert(message) {
+      document.getElementById('modal-alert').innerHTML = `
+        <div class="alert alert-danger py-2 small">${message}</div>
+      `;
+    }
+
+    function populateCategoryDropdowns() {
+      const categories = PazhoheshyarStore.getCategories();
+      const filterSelect = document.getElementById('categoryFilter');
+      const modalSelect = document.getElementById('articleCategory');
+
+      filterSelect.innerHTML = '<option value="">همه دسته‌بندی‌ها</option>';
+      modalSelect.innerHTML = '';
+
+      categories.forEach(cat => {
+        filterSelect.innerHTML += `<option value="${cat.id}">${escapeHTML(cat.title)}</option>`;
+        modalSelect.innerHTML += `<option value="${cat.id}">${escapeHTML(cat.title)}</option>`;
+      });
+    }
+
+    function renderStats(myArticles) {
+      const total = myArticles.length;
+      const toRead = myArticles.filter(a => a.ownerReadingStatus === 'ToRead').length;
+      const reading = myArticles.filter(a => a.ownerReadingStatus === 'Reading').length;
+      const completed = myArticles.filter(a => a.ownerReadingStatus === 'Completed').length;
+
+      document.getElementById('stats-cards').innerHTML = `
+        <div class="col-6 col-md-3">
+          <div class="card p-3 border-start border-4 border-primary">
+            <div class="text-muted small">کل مقالات کتابخانه</div>
+            <div class="h4 fw-bold mb-0 mt-1">${total}</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card p-3 border-start border-4 border-secondary">
+            <div class="text-muted small">در صف مطالعه</div>
+            <div class="h4 fw-bold mb-0 mt-1">${toRead}</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card p-3 border-start border-4 border-warning">
+            <div class="text-muted small">در حال مطالعه</div>
+            <div class="h4 fw-bold mb-0 mt-1">${reading}</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card p-3 border-start border-4 border-success">
+            <div class="text-muted small">تمام شده</div>
+            <div class="h4 fw-bold mb-0 mt-1">${completed}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDashboard() {
+      const db = PazhoheshyarStore.getDB();
+      const myArticles = db.articles
+        .filter(a => a.ownerUserId === currentUser.id)
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+      renderStats(myArticles);
+
+      const searchTerm = document.getElementById('searchInput').value.trim().toLowerCase();
+      const categoryVal = document.getElementById('categoryFilter').value;
+      const statusVal = document.getElementById('statusFilter').value;
+
+      // فیلتر و جست‌وجو بر اساس عنوان، نویسنده، DOI و محتوای خلاصه (FR-06)
+      const filtered = myArticles.filter(article => {
+        if (categoryVal && article.categoryId !== Number(categoryVal)) return false;
+        if (statusVal && article.ownerReadingStatus !== statusVal) return false;
+        if (searchTerm) {
+          const summaryObj = db.summaries.find(s => s.articleId === article.id);
+          const summaryText = summaryObj ? summaryObj.content.toLowerCase() : '';
+          const matchTitle = article.title.toLowerCase().includes(searchTerm);
+          const matchAuthors = article.authors.toLowerCase().includes(searchTerm);
+          const matchDoi = (article.doi || '').toLowerCase().includes(searchTerm);
+          const matchSummary = summaryText.includes(searchTerm);
+          if (!matchTitle && !matchAuthors && !matchDoi && !matchSummary) return false;
+        }
+        return true;
+      });
+
+      const totalItems = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const startIndex = (currentPage - 1) * PAGE_SIZE;
+      const paginatedItems = filtered.slice(startIndex, startIndex + PAGE_SIZE);
+
+      const tbody = document.getElementById('articlesTableBody');
+      if (paginatedItems.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="text-center py-5 text-muted">
+              <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+              مقاله‌ای با این مشخصات در کتابخانه شما یافت نشد.
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = paginatedItems.map(article => {
+          const cat = db.categories.find(c => c.id === article.categoryId);
+          const hasSummary = db.summaries.some(s => s.articleId === article.id && s.content.trim().length > 0);
+          const sharesCount = db.articleShares.filter(sh => sh.articleId === article.id).length;
+
+          return `
+            <tr>
+              <td>
+                <a href="article-details.html?id=${article.id}" class="fw-bold text-decoration-none text-dark d-block">
+                  ${escapeHTML(article.title)}
+                </a>
+                <div class="small text-muted">${escapeHTML(article.authors)}</div>
+              </td>
+              <td>
+                <span class="badge bg-light text-dark border">${cat ? escapeHTML(cat.title) : 'بدون دسته'}</span>
+              </td>
+              <td class="small">
+                <div>${article.publishYear}</div>
+                <div class="text-muted" dir="ltr">${article.doi ? escapeHTML(article.doi) : '—'}</div>
+              </td>
+              <td>
+                <select class="form-select form-select-sm badge-status-${article.ownerReadingStatus}" style="width: 145px;"
+                  onchange="handleStatusChange(${article.id}, this.value)">
+                  <option value="ToRead" ${article.ownerReadingStatus === 'ToRead' ? 'selected' : ''}>در صف مطالعه</option>
+                  <option value="Reading" ${article.ownerReadingStatus === 'Reading' ? 'selected' : ''}>در حال مطالعه</option>
+                  <option value="Completed" ${article.ownerReadingStatus === 'Completed' ? 'selected' : ''}>تمام شده</option>
+                </select>
+              </td>
+              <td class="small">
+                <div class="mb-1">
+                  ${hasSummary
+                    ? '<span class="badge bg-success-subtle text-success border border-success-subtle">دارای خلاصه</span>'
+                    : '<span class="badge bg-light text-muted border">بدون خلاصه</span>'}
+                </div>
+                <div class="text-muted">
+                  <i class="bi bi-share me-1"></i>${sharesCount} اشتراک
+                </div>
+              </td>
+              <td class="text-center">
+                <div class="btn-group btn-group-sm">
+                  <a href="article-details.html?id=${article.id}" class="btn btn-outline-primary" title="مشاهده جزئیات، خلاصه و اشتراک">
+                    <i class="bi bi-eye"></i>
+                  </a>
+                  <button type="button" class="btn btn-outline-secondary" onclick="openArticleModal(${article.id})" title="ویرایش مشخصات مقاله">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button type="button" class="btn btn-outline-danger" onclick="handleDeleteArticle(${article.id})" title="حذف مقاله">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // رندر کنترل‌های صفحه‌بندی
+      document.getElementById('paginationInfo').textContent =
+        `نمایش ${paginatedItems.length} از ${totalItems} مقاله (صفحه ${currentPage} از ${totalPages})`;
+
+      const paginationControls = document.getElementById('paginationControls');
+      paginationControls.innerHTML = '';
+      for (let p = 1; p <= totalPages; p++) {
+        paginationControls.innerHTML += `
+          <li class="page-item ${p === currentPage ? 'active' : ''}">
+            <button class="page-link" onclick="goToPage(${p})">${p}</button>
+          </li>
+        `;
+      }
+    }
+
+    function goToPage(page) {
+      currentPage = page;
+      renderDashboard();
+    }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('categoryFilter').value = '';
+      document.getElementById('statusFilter').value = '';
+      currentPage = 1;
+      renderDashboard();
+    }
+
+    function handleStatusChange(articleId, newStatus) {
+      const res = PazhoheshyarStore.updateOwnerReadingStatus(articleId, currentUser.id, newStatus);
+      if (res.ok) {
+        showPageAlert(`وضعیت مطالعه مقاله به «${PazhoheshyarStore.getStatusLabel(newStatus)}» تغییر یافت.`);
+        renderDashboard();
+      }
+    }
+
+    function openArticleModal(articleId = null) {
+      document.getElementById('modal-alert').innerHTML = '';
+      document.getElementById('articleForm').reset();
+      document.getElementById('editArticleId').value = '';
+
+      if (articleId) {
+        const db = PazhoheshyarStore.getDB();
+        const article = db.articles.find(a => a.id === articleId);
+        if (!article) return;
+        document.getElementById('articleModalTitle').textContent = 'ویرایش مشخصات مقاله';
+        document.getElementById('editArticleId').value = article.id;
+        document.getElementById('articleTitle').value = article.title;
+        document.getElementById('articleAuthors').value = article.authors;
+        document.getElementById('articleYear').value = article.publishYear;
+        document.getElementById('articleCategory').value = article.categoryId;
+        document.getElementById('articleDoi').value = article.doi || '';
+        document.getElementById('articleUrl').value = article.filePathOrUrl.startsWith('http') ? article.filePathOrUrl : '';
+      } else {
+        document.getElementById('articleModalTitle').textContent = 'ثبت مقاله جدید در کتابخانه';
+        document.getElementById('articleYear').value = 2026;
+      }
+
+      articleModalInstance.show();
+    }
+
+    function handleDeleteArticle(articleId) {
+      const confirmed = confirm(
+        'آیا از حذف این مقاله مطمئن هستید؟\nتوجه (قانون BR-04): با حذف مقاله، خلاصه، فایل ضمیمه، تمامی اشتراک‌ها، یادداشت‌های شخصی و نظرات ثبت‌شده زیرمجموعه آن نیز به صورت آبشاری حذف خواهند شد.'
+      );
+      if (!confirmed) return;
+
+      const res = PazhoheshyarStore.deleteArticle(articleId, currentUser);
+      if (!res.ok) {
+        showPageAlert(res.message, 'danger');
+        return;
+      }
+      showPageAlert('مقاله و تمامی سوابق وابسته به آن با موفقیت حذف شدند.', 'warning');
+      renderDashboard();
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await PazhoheshyarStore.init();
+      currentUser = PazhoheshyarStore.requireAuth(['Researcher']);
+      if (!currentUser) return;
+
+      PazhoheshyarStore.renderLayout('dashboard');
+      articleModalInstance = new bootstrap.Modal(document.getElementById('articleModal'));
+
+      populateCategoryDropdowns();
+      renderDashboard();
+
+      document.getElementById('searchInput').addEventListener('input', () => { currentPage = 1; renderDashboard(); });
+      document.getElementById('categoryFilter').addEventListener('change', () => { currentPage = 1; renderDashboard(); });
+      document.getElementById('statusFilter').addEventListener('change', () => { currentPage = 1; renderDashboard(); });
+
+      document.getElementById('articleForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('editArticleId').value;
+        const title = document.getElementById('articleTitle').value.trim();
+        const authors = document.getElementById('articleAuthors').value.trim();
+        const publishYear = Number(document.getElementById('articleYear').value);
+        const categoryId = document.getElementById('articleCategory').value;
+        const doi = document.getElementById('articleDoi').value.trim();
+        const urlInput = document.getElementById('articleUrl').value.trim();
+        const fileInput = document.getElementById('articleFile');
+
+        if (!title || !authors || !publishYear || !categoryId) {
+          showModalAlert('لطفاً تمامی فیلدهای ستاره‌دار را تکمیل کنید.');
+          return;
+        }
+
+        // اعتبارسنجی فایل طبق بخش ۳.۵ پروپوزال (فقط .pdf و .docx و حداکثر ۲۰ مگابایت)
+        let fileName = undefined;
+        let fileSizeBytes = undefined;
+        let filePathOrUrl = urlInput;
+
+        if (fileInput.files && fileInput.files.length > 0) {
+          const file = fileInput.files[0];
+          const ext = file.name.split('.').pop().toLowerCase();
+          if (ext !== 'pdf' && ext !== 'docx') {
+            showModalAlert('فرمت فایل نامعتبر است. طبق قوانین سامانه فقط فایل‌های .pdf و .docx مجاز هستند.');
+            return;
+          }
+          if (file.size > MAX_FILE_BYTES) {
+            showModalAlert('حجم فایل بیش از ۲۰ مگابایت است. لطفاً فایل کم‌حجم‌تری انتخاب کنید.');
+            return;
+          }
+          fileName = file.name;
+          fileSizeBytes = file.size;
+          filePathOrUrl = `uploads/articles/${file.name}`;
+        } else if (!editId && !urlInput) {
+          showModalAlert('لطفاً یک فایل (.pdf/.docx) انتخاب کنید یا لینک مقاله را وارد نمایید.');
+          return;
+        }
+
+        const payload = { title, authors, publishYear, categoryId, doi, filePathOrUrl, fileName, fileSizeBytes };
+        const res = editId
+          ? PazhoheshyarStore.updateArticle(editId, currentUser.id, payload)
+          : PazhoheshyarStore.addArticle(currentUser.id, payload);
+
+        if (!res.ok) {
+          showModalAlert(res.message);
+          return;
+        }
+
+        articleModalInstance.hide();
+        showPageAlert(editId ? 'مشخصات مقاله با موفقیت ویرایش شد.' : 'مقاله جدید به فهرست مطالعه شما اضافه شد.');
+        renderDashboard();
+      });
+    });
+  </script>
+</body>
+</html>
