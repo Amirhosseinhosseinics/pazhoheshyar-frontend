@@ -51,12 +51,10 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-        // تغییر خودکار وضعیت مطالعه با انتخاب منوی کشویی
         document.querySelectorAll(".js-auto-submit").forEach(select => {
             select.addEventListener("change", () => select.form?.submit());
         });
 
-        // تایید حذف / بازنشانی
         document.querySelectorAll(".js-confirm-form").forEach(form => {
             form.addEventListener("submit", e => {
                 const msg = form.dataset.confirm || "آیا از انجام این عملیات مطمئن هستید؟";
@@ -66,7 +64,6 @@
             });
         });
 
-        // پرکردن سریع فرم ورود با حساب‌های نمونه
         document.querySelectorAll(".js-demo-fill").forEach(btn => {
             btn.addEventListener("click", () => {
                 const loginTabBtn = document.getElementById("login-tab");
@@ -127,7 +124,7 @@
             });
         }
 
-        // مدیریت مودال افزودن / ویرایش مقاله و اعتبارسنجی سمت کلاینت
+        // مودال افزودن / ویرایش مقاله
         const modalEl = document.getElementById("articleModal");
         const articleForm = document.getElementById("articleForm");
         if (modalEl && articleForm) {
@@ -243,6 +240,151 @@
                     ok = false;
                 }
 
+                if (!ok) e.preventDefault();
+            });
+        }
+
+        // اعتبارسنجی فرم خلاصه علمی
+        const summaryForm = document.getElementById("summaryForm");
+        if (summaryForm) {
+            summaryForm.addEventListener("submit", e => {
+                clearFormErrors(summaryForm);
+                let ok = true;
+                const content = document.getElementById("summaryContent");
+                const attachment = document.getElementById("summaryAttachment");
+                if ((content.value || "").trim().length < 5) {
+                    setFieldError(content, "متن خلاصه علمی باید حداقل ۵ کاراکتر باشد.");
+                    ok = false;
+                }
+                if ((attachment?.files?.length || 0) > 0) {
+                    const fileErr = validateFile(attachment);
+                    if (fileErr) {
+                        setFieldError(attachment, fileErr);
+                        ok = false;
+                    }
+                }
+                if (!ok) e.preventDefault();
+            });
+        }
+
+        // اعتبارسنجی فرم اشتراک‌گذاری
+        const shareForm = document.getElementById("shareForm");
+        if (shareForm) {
+            shareForm.addEventListener("submit", e => {
+                clearFormErrors(shareForm);
+                const email = document.getElementById("shareEmail");
+                if (!emailRegex.test((email.value || "").trim())) {
+                    setFieldError(email, "لطفاً ایمیل معتبر کاربر مقصد را وارد کنید.");
+                    e.preventDefault();
+                }
+            });
+        }
+
+        // اعتبارسنجی فرم افزودن / ویرایش یادداشت شخصی
+        const noteForm = document.getElementById("noteForm");
+        if (noteForm) {
+            noteForm.addEventListener("submit", e => {
+                clearFormErrors(noteForm);
+                const text = document.getElementById("notePrivateText");
+                if ((text.value || "").trim().length < 2) {
+                    setFieldError(text, "متن یادداشت شخصی باید حداقل ۲ کاراکتر باشد.");
+                    e.preventDefault();
+                }
+            });
+        }
+
+        document.querySelectorAll(".js-note-edit-form").forEach(form => {
+            form.addEventListener("submit", e => {
+                clearFormErrors(form);
+                const text = form.querySelector("textarea[name='PrivateText']");
+                if ((text?.value || "").trim().length < 2) {
+                    setFieldError(text, "متن یادداشت شخصی باید حداقل ۲ کاراکتر باشد.");
+                    e.preventDefault();
+                }
+            });
+        });
+
+        // اعتبارسنجی فرم افزودن / ویرایش نظر
+        const commentForm = document.getElementById("commentForm");
+        if (commentForm) {
+            commentForm.addEventListener("submit", e => {
+                clearFormErrors(commentForm);
+                let ok = true;
+                const section = document.getElementById("commentSection");
+                const text = document.getElementById("commentText");
+                if ((section.value || "").trim().length > 150) {
+                    setFieldError(section, "عنوان بخش نباید بیشتر از ۱۵۰ کاراکتر باشد.");
+                    ok = false;
+                }
+                if ((text.value || "").trim().length < 2) {
+                    setFieldError(text, "متن نظر باید حداقل ۲ کاراکتر باشد.");
+                    ok = false;
+                }
+                if (!ok) e.preventDefault();
+            });
+        }
+
+        document.querySelectorAll(".js-comment-edit-form").forEach(form => {
+            form.addEventListener("submit", e => {
+                clearFormErrors(form);
+                let ok = true;
+                const section = form.querySelector("input[name='TargetSection']");
+                const text = form.querySelector("textarea[name='CommentText']");
+                if ((section?.value || "").trim().length > 150) {
+                    setFieldError(section, "عنوان بخش نباید بیشتر از ۱۵۰ کاراکتر باشد.");
+                    ok = false;
+                }
+                if ((text?.value || "").trim().length < 2) {
+                    setFieldError(text, "متن نظر باید حداقل ۲ کاراکتر باشد.");
+                    ok = false;
+                }
+                if (!ok) e.preventDefault();
+            });
+        });
+
+        // مدیریت افزودن / ویرایش دسته‌بندی در پنل ادمین
+        const categoryForm = document.getElementById("categoryForm");
+        if (categoryForm) {
+            const titleHeading = document.getElementById("categoryFormTitle");
+            const titleInput = document.getElementById("categoryTitle");
+            const descInput = document.getElementById("categoryDescription");
+            const cancelBtn = document.getElementById("btnCancelEditCategory");
+            const createUrl = categoryForm.dataset.createUrl || "/Admin/CreateCategory";
+            const editBaseUrl = categoryForm.dataset.editBaseUrl || "/Admin/UpdateCategory";
+
+            document.querySelectorAll(".js-edit-category").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    clearFormErrors(categoryForm);
+                    categoryForm.action = `${editBaseUrl}/${btn.dataset.id}`;
+                    titleHeading.textContent = "ویرایش دسته‌بندی";
+                    titleInput.value = btn.dataset.title || "";
+                    descInput.value = btn.dataset.description || "";
+                    cancelBtn?.classList.remove("d-none");
+                    titleInput.focus();
+                });
+            });
+
+            cancelBtn?.addEventListener("click", () => {
+                clearFormErrors(categoryForm);
+                categoryForm.action = createUrl;
+                categoryForm.reset();
+                titleInput.value = "";
+                descInput.value = "";
+                titleHeading.textContent = "افزودن دسته‌بندی جدید";
+                cancelBtn.classList.add("d-none");
+            });
+
+            categoryForm.addEventListener("submit", e => {
+                clearFormErrors(categoryForm);
+                let ok = true;
+                if ((titleInput.value || "").trim().length < 2) {
+                    setFieldError(titleInput, "عنوان دسته‌بندی باید حداقل ۲ کاراکتر باشد.");
+                    ok = false;
+                }
+                if ((descInput.value || "").trim().length > 500) {
+                    setFieldError(descInput, "توضیحات نباید بیشتر از ۵۰۰ کاراکتر باشد.");
+                    ok = false;
+                }
                 if (!ok) e.preventDefault();
             });
         }
