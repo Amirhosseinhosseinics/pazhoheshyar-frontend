@@ -1,31 +1,26 @@
-using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using Pazhoheshyar.Web.Models;
+using Pazhoheshyar.Web.Middlewares;
 
 namespace Pazhoheshyar.Web.Controllers;
 
 public class HomeController : Controller
 {
-    private readonly ILogger<HomeController> _logger;
+    private readonly CurrentUserContext _currentUser;
 
-    public HomeController(ILogger<HomeController> logger)
+    public HomeController(CurrentUserContext currentUser)
     {
-        _logger = logger;
+        _currentUser = currentUser;
     }
 
     public IActionResult Index()
     {
-        return View();
-    }
+        if (!_currentUser.IsAuthenticated)
+        {
+            return RedirectToAction("Index", "Account");
+        }
 
-    public IActionResult Privacy()
-    {
-        return View();
-    }
-
-    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public IActionResult Error()
-    {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        return _currentUser.IsAdmin
+            ? RedirectToAction("Index", "Admin")
+            : RedirectToAction("Dashboard", "Articles");
     }
 }

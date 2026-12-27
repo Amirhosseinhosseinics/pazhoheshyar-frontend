@@ -1,0 +1,168 @@
+@model AccountPageViewModel
+@{
+  ViewData["Title"] = "ورود و ثبت‌نام";
+  var isLogin = Model.ActiveTab != "register";
+}
+
+<div class="row g-4 align-items-stretch">
+  <div class="col-lg-6">
+    <div class="hero-panel p-4 p-md-5 h-100 d-flex flex-column justify-content-between shadow-sm">
+      <div>
+        <span class="badge bg-light text-primary mb-3 px-3 py-2">
+          <i class="bi bi-cpu ms-1"></i>معماری لایه‌ای ASP.NET Core 9 MVC (Razor)
+        </span>
+        <h1 class="h3 fw-bold mb-3">سامانه مدیریت و اشتراک‌گذاری مقالات پژوهشی</h1>
+        <p class="text-white-50 lh-lg mb-4">
+          در فاز سوم، تمام رابط کاربری فاز دوم به کنترلرها، سرویس‌های منطق کسب‌وکار، اعتبارسنجی مستقل سمت سرور و مخزن
+          داده JSON سمت سرور متصل شده است.
+        </p>
+
+        <div class="row g-3 small">
+          <div class="col-sm-6">
+            <div class="bg-white bg-opacity-10 rounded-3 p-3 h-100">
+              <i class="bi bi-shield-check text-warning fs-5"></i>
+              <div class="fw-bold mt-1">قوانین کسب‌وکار سمت سرور</div>
+              <div class="text-white-50">اعمال کامل BR-02 تا BR-10 و کنترل مالکیت</div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="bg-white bg-opacity-10 rounded-3 p-3 h-100">
+              <i class="bi bi-file-earmark-pdf text-warning fs-5"></i>
+              <div class="fw-bold mt-1">آپلود و خلاصه علمی</div>
+              <div class="text-white-50">اعتبارسنجی پسوند و حجم واقعی فایل‌ها روی سرور</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 pt-3 border-top border-white border-opacity-25">
+        <div class="small fw-bold mb-2">
+          <i class="bi bi-lightning-charge-fill text-warning ms-1"></i>پرکردن سریع حساب‌های آزمایشی فاز ۳:
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-light btn-sm js-demo-fill" data-email="amir@pazhoheshyar.ir"
+            data-password="Pass@1234">
+            پژوهشگر ۱ (امیرحسین)
+          </button>
+          <button type="button" class="btn btn-light btn-sm js-demo-fill" data-email="mohammadi@qut.ac.ir"
+            data-password="Pass@1234">
+            پژوهشگر ۲ (دکتر محمدی)
+          </button>
+          <button type="button" class="btn btn-light btn-sm js-demo-fill" data-email="mehdi@pazhoheshyar.ir"
+            data-password="Pass@1234">
+            پژوهشگر ۳ (مهدی)
+          </button>
+          <button type="button" class="btn btn-warning btn-sm fw-bold js-demo-fill" data-email="admin@pazhoheshyar.ir"
+            data-password="Admin@1234">
+            مدیر سیستم (ادمین)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card h-100 p-3 p-md-4">
+      <ul class="nav nav-tabs mb-4" id="authTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link @(isLogin ? "active" : "")" id="login-tab" data-bs-toggle="tab"
+            data-bs-target="#loginPane" type="button" role="tab">
+            <i class="bi bi-box-arrow-in-left ms-1"></i>ورود به سامانه
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link @(!isLogin ? "active" : "")" id="register-tab" data-bs-toggle="tab"
+            data-bs-target="#registerPane" type="button" role="tab">
+            <i class="bi bi-person-plus ms-1"></i>ثبت‌نام پژوهشگر
+          </button>
+        </li>
+      </ul>
+
+      <div class="tab-content flex-grow-1">
+        <div class="tab-pane fade @(isLogin ? "show active" : "")" id="loginPane" role="tabpanel">
+          @if (Model.LoginErrors.Count > 0)
+          {
+            <div class="alert alert-danger small">
+              <ul class="mb-0 pe-3">
+                @foreach (var err in Model.LoginErrors)
+                {
+                  <li>@err</li>
+                }
+              </ul>
+            </div>
+          }
+
+          <form asp-controller="Account" asp-action="Login" method="post" id="loginForm" novalidate>
+            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+
+            <div class="mb-3">
+              <label class="form-label fw-bold" for="loginEmail">ایمیل سازمانی یا شخصی</label>
+              <input type="email" class="form-control" id="loginEmail" name="Login.Email" value="@Model.Login.Email"
+                placeholder="example@pazhoheshyar.ir" dir="ltr" required />
+              <div class="invalid-feedback"></div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label fw-bold" for="loginPassword">رمز عبور</label>
+              <input type="password" class="form-control" id="loginPassword" name="Login.Password"
+                placeholder="رمز عبور خود را وارد کنید" dir="ltr" required />
+              <div class="invalid-feedback"></div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">
+              <i class="bi bi-box-arrow-in-left ms-1"></i>ورود به سامانه
+            </button>
+          </form>
+        </div>
+
+        <div class="tab-pane fade @(!isLogin ? "show active" : "")" id="registerPane" role="tabpanel">
+          @if (Model.RegisterErrors.Count > 0)
+          {
+            <div class="alert alert-danger small">
+              <ul class="mb-0 pe-3">
+                @foreach (var err in Model.RegisterErrors)
+                {
+                  <li>@err</li>
+                }
+              </ul>
+            </div>
+          }
+
+          <form asp-controller="Account" asp-action="Register" method="post" id="registerForm" novalidate>
+            <div class="mb-3">
+              <label class="form-label fw-bold" for="regFullName">نام و نام خانوادگی</label>
+              <input type="text" class="form-control" id="regFullName" name="Register.FullName"
+                value="@Model.Register.FullName" placeholder="مثلاً: علی کریمی" required />
+              <div class="invalid-feedback"></div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-bold" for="regEmail">ایمیل</label>
+              <input type="email" class="form-control" id="regEmail" name="Register.Email" value="@Model.Register.Email"
+                placeholder="ali@pazhoheshyar.ir" dir="ltr" required />
+              <div class="invalid-feedback"></div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label fw-bold" for="regPassword">رمز عبور</label>
+              <input type="password" class="form-control" id="regPassword" name="Register.Password"
+                placeholder="حداقل ۸ کاراکتر شامل یک کاراکتر خاص مثل @@" dir="ltr" required />
+              <div class="form-text">حداقل ۸ کاراکتر و شامل حداقل یک کاراکتر خاص (@@، #، !، ...)</div>
+              <div class="invalid-feedback"></div>
+            </div>
+
+            <button type="submit" class="btn btn-success w-100 py-2 fw-bold">
+              <i class="bi bi-person-plus ms-1"></i>ایجاد حساب پژوهشگر
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="text-muted small mt-3 pt-3 border-top">
+        <i class="bi bi-info-circle ms-1"></i>
+        نشست کاربری در فاز ۳ با Session موقت شبیه‌سازی می‌شود؛ اعتبارسنجی رمز و کنترل دسترسی کاملاً در سرور انجام
+        می‌گیرد.
+      </div>
+    </div>
+  </div>
+</div>
