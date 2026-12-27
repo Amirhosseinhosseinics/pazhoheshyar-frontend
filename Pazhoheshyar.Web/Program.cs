@@ -1,9 +1,12 @@
+using Pazhoheshyar.Web.Data;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddSingleton<IJsonDataStore, JsonDataStore>();
 
 var app = builder.Build();
+_ = app.Services.GetRequiredService<IJsonDataStore>();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

@@ -482,3 +482,7 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+# Pazhoheshyar runtime data and uploaded files
+Pazhoheshyar.Web/App_Data/runtime-data.json
+Pazhoheshyar.Web/App_Data/runtime-data.json.tmp
+Pazhoheshyar.Web/App_Data/uploads/
