@@ -1,491 +1,467 @@
 @model ArticleDetailsPageViewModel
 @{
-  var d = Model.Details;
-  var a = d.Article;
-  ViewData["Title"] = a.Title;
-  var backAction = d.IsAdminViewer ? "Index" : (d.IsRecipient ? "SharedWithMe" : "Dashboard");
-  var backController = d.IsAdminViewer ? "Admin" : "Articles";
-  var deleteReturnUrl = d.IsAdminViewer ? "/Admin?tab=articles" : Url.Action("Dashboard", "Articles");
-  var selfUrl = Context.Request.Path.ToString();
+    var d = Model.Details;
+    var a = d.Article;
+    ViewData["Title"] = a.Title;
+    var backAction = d.IsAdminViewer ? "Index" : (d.IsRecipient ? "SharedWithMe" : "Dashboard");
+    var backController = d.IsAdminViewer ? "Admin" : "Articles";
+    var deleteReturnUrl = d.IsAdminViewer ? "/Admin?tab=articles" : Url.Action("Dashboard", "Articles");
+    var selfUrl = Context.Request.Path.ToString();
 }
 
 <div class="mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
-  <a asp-controller="@backController" asp-action="@backAction" class="btn btn-outline-secondary btn-sm">
-    <i class="bi bi-arrow-right ms-1"></i>بازگشت به فهرست
-  </a>
-  <div class="d-flex gap-2 align-items-center">
-    @if (d.IsOwner)
-    {
-      <span class="badge bg-primary"><i class="bi bi-person-check ms-1"></i>صاحب مقاله</span>
-    }
-    else if (d.IsRecipient)
-    {
-      <span class="badge bg-info text-dark"><i class="bi bi-share ms-1"></i>دریافت‌کننده اشتراک</span>
-    }
-    else if (d.IsAdminViewer)
-    {
-      <span class="badge bg-dark"><i class="bi bi-shield-lock ms-1"></i>حالت نظارت مدیر سیستم</span>
-    }
+    <a asp-controller="@backController" asp-action="@backAction" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-right ms-1"></i>بازگشت به فهرست
+    </a>
+    <div class="d-flex gap-2 align-items-center">
+        @if (d.IsOwner)
+        {
+            <span class="badge bg-primary"><i class="bi bi-person-check ms-1"></i>صاحب مقاله</span>
+        }
+        else if (d.IsRecipient)
+        {
+            <span class="badge bg-info text-dark"><i class="bi bi-share ms-1"></i>دریافت‌کننده اشتراک</span>
+        }
+        else if (d.IsAdminViewer)
+        {
+            <span class="badge bg-dark"><i class="bi bi-shield-lock ms-1"></i>حالت نظارت مدیر سیستم</span>
+        }
 
-    @if (d.CanDeleteArticle)
-    {
-      <form asp-controller="Articles" asp-action="Delete" asp-route-id="@a.Id" method="post" class="m-0 js-confirm-form"
-        data-confirm="آیا از حذف کامل مقاله «@a.Title» به همراه خلاصه، اشتراک‌ها، یادداشت‌ها و نظرات آن مطمئن هستید؟">
-        <input type="hidden" name="returnUrl" value="@deleteReturnUrl" />
-        <button type="submit" class="btn btn-outline-danger btn-sm">
-          <i class="bi bi-trash ms-1"></i>حذف آبشاری مقاله
-        </button>
-      </form>
-    }
-  </div>
+        @if (d.CanDeleteArticle)
+        {
+            <form asp-controller="Articles" asp-action="Delete" asp-route-id="@a.Id" method="post" class="m-0 js-confirm-form"
+                  data-confirm="آیا از حذف کامل مقاله «@a.Title» به همراه خلاصه، اشتراک‌ها، یادداشت‌ها و نظرات آن مطمئن هستید؟">
+                <input type="hidden" name="returnUrl" value="@deleteReturnUrl" />
+                <button type="submit" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-trash ms-1"></i>حذف مقاله
+                </button>
+            </form>
+        }
+    </div>
 </div>
 
 <!-- کارت مشخصات اصلی مقاله -->
 <div class="card p-4 mb-4">
-  <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
-    <div>
-      <h1 class="h4 fw-bold mb-2">@a.Title</h1>
-      <div class="text-muted mb-2">
-        <i class="bi bi-people ms-1"></i>@a.Authors
-        <span class="mx-2">|</span>
-        <i class="bi bi-calendar3 ms-1"></i>@a.PublishYear
-        <span class="mx-2">|</span>
-        <span class="badge bg-light text-dark border">@d.CategoryTitle</span>
-      </div>
-      <div class="small text-secondary d-flex flex-wrap gap-3">
-        <span><i class="bi bi-person ms-1"></i>ثبت‌کننده: <strong>@d.OwnerName</strong></span>
-        @if (!string.IsNullOrWhiteSpace(a.Doi))
-        {
-          <span dir="ltr">DOI: <strong>@a.Doi</strong></span>
-        }
-        <span dir="ltr">Created: @a.CreatedAt.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</span>
-      </div>
-    </div>
-
-    <div class="d-flex flex-column gap-2 align-items-lg-end" style="min-width: 220px;">
-      @if (d.IsExternalLink)
-      {
-        <a href="@a.FilePathOrUrl" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm w-100">
-          <i class="bi bi-box-arrow-up-right ms-1"></i>باز کردن لینک مقاله
-        </a>
-      }
-      else
-      {
-        <a asp-controller="Articles" asp-action="DownloadFile" asp-route-id="@a.Id"
-          class="btn btn-outline-primary btn-sm w-100">
-          <i class="bi bi-file-earmark-arrow-down ms-1"></i>دانلود @(a.FileName ?? "فایل مقاله")
-        </a>
-      }
-
-      @if (d.IsOwner || d.IsRecipient)
-      {
-        var statusAction = d.IsOwner ? "UpdateStatus" : "UpdateSharedStatus";
-        <form asp-controller="Articles" asp-action="@statusAction" asp-route-id="@a.Id" method="post" class="w-100">
-          <input type="hidden" name="returnUrl" value="@selfUrl" />
-          <label class="form-label small text-muted mb-1">
-            @(d.IsOwner ? "وضعیت مطالعه من (صاحب مقاله)" : "وضعیت مطالعه مستقل من (BR-06)")
-          </label>
-          <select name="status"
-            class="form-select form-select-sm js-auto-submit badge-status-@d.CurrentUserReadingStatus">
-            @foreach (var st in Enum.GetValues<ReadingStatus>())
-            {
-              <option value="@st" selected="@(d.CurrentUserReadingStatus == st)">@st.ToPersianLabel()</option>
-            }
-          </select>
-        </form>
-      }
-      else
-      {
-        <div class="small text-muted">
-          وضعیت مطالعه صاحب مقاله:
-          <span class="badge badge-status-@a.OwnerReadingStatus">@a.OwnerReadingStatus.ToPersianLabel()</span>
+    <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
+        <div>
+            <h1 class="h4 fw-bold mb-2">@a.Title</h1>
+            <div class="text-muted mb-2">
+                <i class="bi bi-people ms-1"></i>@a.Authors
+                <span class="mx-2">|</span>
+                <i class="bi bi-calendar3 ms-1"></i>@a.PublishYear
+                <span class="mx-2">|</span>
+                <span class="badge bg-light text-dark border">@d.CategoryTitle</span>
+            </div>
+            <div class="small text-secondary d-flex flex-wrap gap-3">
+                <span><i class="bi bi-person ms-1"></i>ثبت‌کننده: <strong>@d.OwnerName</strong></span>
+                @if (!string.IsNullOrWhiteSpace(a.Doi))
+                {
+                    <span dir="ltr">DOI: <strong>@a.Doi</strong></span>
+                }
+                <span dir="ltr">Created: @a.CreatedAt.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</span>
+            </div>
         </div>
-      }
+
+        <div class="d-flex flex-column gap-2 align-items-lg-end" style="min-width: 220px;">
+            @if (d.IsExternalLink)
+            {
+                <a href="@a.FilePathOrUrl" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm w-100">
+                    <i class="bi bi-box-arrow-up-right ms-1"></i>باز کردن لینک مقاله
+                </a>
+            }
+            else
+            {
+                <a asp-controller="Articles" asp-action="DownloadFile" asp-route-id="@a.Id" class="btn btn-outline-primary btn-sm w-100">
+                    <i class="bi bi-file-earmark-arrow-down ms-1"></i>دانلود @(a.FileName ?? "فایل مقاله")
+                </a>
+            }
+
+            @if (d.IsOwner || d.IsRecipient)
+            {
+                var statusAction = d.IsOwner ? "UpdateStatus" : "UpdateSharedStatus";
+                <form asp-controller="Articles" asp-action="@statusAction" asp-route-id="@a.Id" method="post" class="w-100">
+                    <input type="hidden" name="returnUrl" value="@selfUrl" />
+                    <label class="form-label small text-muted mb-1">وضعیت مطالعه من</label>
+                    <select name="status" class="form-select form-select-sm js-auto-submit badge-status-@d.CurrentUserReadingStatus">
+                        @foreach (var st in Enum.GetValues<ReadingStatus>())
+                        {
+                            <option value="@st" selected="@(d.CurrentUserReadingStatus == st)">@st.ToPersianLabel()</option>
+                        }
+                    </select>
+                </form>
+            }
+            else
+            {
+                <div class="small text-muted">
+                    وضعیت مطالعه صاحب مقاله:
+                    <span class="badge badge-status-@a.OwnerReadingStatus">@a.OwnerReadingStatus.ToPersianLabel()</span>
+                </div>
+            }
+        </div>
     </div>
-  </div>
 </div>
 
 <div class="row g-4">
-  <!-- ستون راست: خلاصه علمی + نظرات -->
-  <div class="col-lg-7 d-flex flex-column gap-4">
-    <!-- بخش خلاصه علمی و ضمیمه (BR-03) -->
-    <div class="card p-4">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h6 fw-bold mb-0">
-          <i class="bi bi-file-text text-primary ms-1"></i>خلاصه علمی مقاله
-        </h2>
-        @if (!d.CanEditSummary)
-        {
-          <span class="badge bg-light text-muted border">فقط خواندنی (قانون BR-03)</span>
-        }
-      </div>
-
-      @if (d.CanEditSummary)
-      {
-        @if (Model.SummaryErrors.Count > 0)
-        {
-          <div class="alert alert-danger small">
-            <ul class="mb-0 pe-3">
-              @foreach (var err in Model.SummaryErrors)
-              {
-                <li>@err</li>
-              }
-            </ul>
-          </div>
-        }
-
-        <form asp-controller="Articles" asp-action="SaveSummary" asp-route-id="@a.Id" method="post"
-          enctype="multipart/form-data" id="summaryForm" novalidate>
-          <div class="mb-3">
-            <label class="form-label small fw-bold" for="summaryContent">متن خلاصه علمی (حداقل ۵ کاراکتر)</label>
-            <textarea class="form-control" id="summaryContent" name="Content" rows="5"
-            placeholder="نکات کلیدی، نوآوری‌ها و نتایج اصلی مقاله را اینجا بنویسید..."
-            required>@Model.SummaryForm.Content</textarea>
-            <div class="invalid-feedback"></div>
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label small fw-bold" for="summaryAttachment">فایل ضمیمه خلاصه (.pdf یا .docx تا ۲۰ مگابایت
-              - اختیاری)</label>
-            <input type="file" class="form-control form-control-sm" id="summaryAttachment" name="attachment"
-              accept=".pdf,.docx" />
-            <div class="invalid-feedback"></div>
-          </div>
-
-          @if (d.Summary is not null && !string.IsNullOrWhiteSpace(d.Summary.AttachmentFileName))
-          {
-            <div
-              class="d-flex flex-wrap justify-content-between align-items-center bg-light rounded-3 p-2 px-3 mb-3 small border">
-              <a asp-controller="Articles" asp-action="DownloadAttachment" asp-route-id="@a.Id"
-                class="text-decoration-none">
-                <i class="bi bi-paperclip ms-1"></i>@d.Summary.AttachmentFileName
-                (@Math.Round(d.Summary.AttachmentSizeBytes / 1024d, 1) KB)
-              </a>
-              <div class="form-check m-0">
-                <input class="form-check-input" type="checkbox" id="removeAttachment" name="RemoveAttachment" value="true"
-                  checked="@Model.SummaryForm.RemoveAttachment" />
-                <label class="form-check-label text-danger" for="removeAttachment">حذف ضمیمه فعلی</label>
-              </div>
-            </div>
-          }
-
-          <div class="d-flex justify-content-between align-items-center">
-            <span class="small text-muted" dir="ltr">
-              @(d.Summary is not null ? $"Updated: {d.Summary.UpdatedAt.ToLocalTime():yyyy/MM/dd HH:mm}" : "")
-            </span>
-            <button type="submit" class="btn btn-primary btn-sm px-4 fw-bold">
-              <i class="bi bi-save ms-1"></i>ذخیره خلاصه علمی
-            </button>
-          </div>
-        </form>
-      }
-      else
-      {
-        @if (d.Summary is not null && !string.IsNullOrWhiteSpace(d.Summary.Content))
-        {
-          <p class="lh-lg mb-3" style="white-space: pre-wrap;">@d.Summary.Content</p>
-          @if (!string.IsNullOrWhiteSpace(d.Summary.AttachmentFileName))
-          {
-            <a asp-controller="Articles" asp-action="DownloadAttachment" asp-route-id="@a.Id"
-              class="btn btn-outline-secondary btn-sm">
-              <i class="bi bi-paperclip ms-1"></i>دانلود ضمیمه: @d.Summary.AttachmentFileName
-            </a>
-          }
-          <div class="small text-muted mt-2" dir="ltr">Updated: @d.Summary.UpdatedAt.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</div>
-        }
-        else
-        {
-          <div class="text-muted small py-3 text-center bg-light rounded-3">
-            هنوز خلاصه علمی توسط صاحب مقاله ثبت نشده است.
-          </div>
-        }
-      }
-    </div>
-
-    <!-- بخش نظرات کلی و نظرات روی بخش مشخص (FR-11, FR-12) -->
-    <div class="card p-4">
-      <h2 class="h6 fw-bold mb-3">
-        <i class="bi bi-chat-dots text-primary ms-1"></i>نظرات علمی و بازخوردها (@d.Comments.Count)
-      </h2>
-
-      @if (d.CanAddComment)
-      {
-        @if (Model.CommentErrors.Count > 0)
-        {
-          <div class="alert alert-danger small">
-            <ul class="mb-0 pe-3">
-              @foreach (var err in Model.CommentErrors)
-              {
-                <li>@err</li>
-              }
-            </ul>
-          </div>
-        }
-
-        <form asp-controller="Articles" asp-action="AddComment" asp-route-id="@a.Id" method="post" id="commentForm"
-          class="mb-4 pb-3 border-bottom" novalidate>
-          <div class="mb-2">
-            <label class="form-label small fw-bold" for="commentSection">بخش یا صفحه هدف (اختیاری — برای نظر بخشی)</label>
-            <input type="text" class="form-control form-control-sm" id="commentSection" name="TargetSection"
-              value="@Model.CommentForm.TargetSection"
-              placeholder="مثلاً: بخش ۳.۲ - جدول دوم (برای نظر کلی خالی بگذارید)" />
-            <div class="invalid-feedback"></div>
-          </div>
-          <div class="mb-2">
-            <label class="form-label small fw-bold" for="commentText">متن نظر *</label>
-            <textarea class="form-control form-control-sm" id="commentText" name="CommentText" rows="3"
-            placeholder="نظر، پیشنهاد یا نقد علمی خود را بنویسید..." required>@Model.CommentForm.CommentText</textarea>
-            <div class="invalid-feedback"></div>
-          </div>
-          <button type="submit" class="btn btn-primary btn-sm px-4">
-            <i class="bi bi-send ms-1"></i>ثبت نظر
-          </button>
-        </form>
-      }
-
-      @if (d.Comments.Count == 0)
-      {
-        <div class="text-muted small text-center py-3">هنوز نظری روی این مقاله ثبت نشده است.</div>
-      }
-      else
-      {
-        <div class="d-flex flex-column gap-3">
-          @foreach (var c in d.Comments)
-          {
-            <div class="border rounded-3 p-3 bg-white">
-              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                  <span class="fw-bold small">@c.AuthorName</span>
-                  @if (!string.IsNullOrWhiteSpace(c.TargetSection))
-                  {
-                    <span class="badge section-comment-badge">
-                      <i class="bi bi-bookmark ms-1"></i>@c.TargetSection
-                    </span>
-                  }
-                </div>
-                <span class="small text-muted" dir="ltr">@c.CreatedAt.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</span>
-              </div>
-
-              <p class="mb-2 small lh-lg" style="white-space: pre-wrap;">@c.CommentText</p>
-
-              @if (c.CanEdit || c.CanDelete)
-              {
-                <div class="d-flex gap-2">
-                  @if (c.CanEdit)
-                  {
-                    <button type="button" class="btn btn-outline-warning btn-sm py-0 px-2" data-bs-toggle="collapse"
-                      data-bs-target="#editComment-@c.Id">
-                      <i class="bi bi-pencil ms-1"></i>ویرایش
-                    </button>
-                  }
-                  @if (c.CanDelete)
-                  {
-                    <form asp-controller="Articles" asp-action="DeleteComment" asp-route-commentId="@c.Id" method="post"
-                      class="m-0 js-confirm-form" data-confirm="آیا از حذف این نظر مطمئن هستید؟">
-                      <input type="hidden" name="articleId" value="@a.Id" />
-                      <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2">
-                        <i class="bi bi-trash ms-1"></i>حذف
-                      </button>
-                    </form>
-                  }
-                </div>
-              }
-
-              @if (c.CanEdit)
-              {
-                <div class="collapse mt-3 pt-2 border-top" id="editComment-@c.Id">
-                  <form asp-controller="Articles" asp-action="UpdateComment" asp-route-commentId="@c.Id" method="post"
-                    class="js-comment-edit-form" novalidate>
-                    <input type="hidden" name="articleId" value="@a.Id" />
-                    <div class="mb-2">
-                      <input type="text" class="form-control form-control-sm" name="TargetSection" value="@c.TargetSection"
-                        placeholder="بخش هدف (اختیاری)" />
-                      <div class="invalid-feedback"></div>
-                    </div>
-                    <div class="mb-2">
-                      <textarea class="form-control form-control-sm" name="CommentText" rows="2"
-                  required>@c.CommentText</textarea>
-                      <div class="invalid-feedback"></div>
-                    </div>
-                    <button type="submit" class="btn btn-warning btn-sm py-0 px-3">ذخیره تغییرات</button>
-                  </form>
-                </div>
-              }
-            </div>
-          }
-        </div>
-      }
-    </div>
-  </div>
-
-  <!-- ستون چپ: یادداشت‌های شخصی محرمانه + اشتراک‌گذاری -->
-  <div class="col-lg-5 d-flex flex-column gap-4">
-    <!-- یادداشت‌های شخصی محرمانه (BR-02) -->
-    <div class="card p-4">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h6 fw-bold mb-0">
-          <i class="bi bi-lock-fill text-warning ms-1"></i>یادداشت‌های شخصی محرمانه
-        </h2>
-        <span class="badge bg-warning-subtle text-dark border border-warning">BR-02</span>
-      </div>
-
-      @if (d.CanViewPrivateNotes)
-      {
-        <div class="small text-muted mb-3">
-          این یادداشت‌ها فقط برای خود شما نمایش داده می‌شوند و برای سایر کاربران و حتی مدیر سیستم مخفی هستند.
-        </div>
-
-        @if (Model.NoteErrors.Count > 0)
-        {
-          <div class="alert alert-danger small">
-            <ul class="mb-0 pe-3">
-              @foreach (var err in Model.NoteErrors)
-              {
-                <li>@err</li>
-              }
-            </ul>
-          </div>
-        }
-
-        <form asp-controller="Articles" asp-action="AddNote" asp-route-id="@a.Id" method="post" id="noteForm" class="mb-3"
-          novalidate>
-          <div class="mb-2">
-            <textarea class="form-control form-control-sm" id="notePrivateText" name="PrivateText" rows="3"
-            placeholder="یادداشت محرمانه جدید خود را بنویسید..." required>@Model.NoteForm.PrivateText</textarea>
-            <div class="invalid-feedback"></div>
-          </div>
-          <button type="submit" class="btn btn-warning btn-sm fw-bold px-3">
-            <i class="bi bi-plus-circle ms-1"></i>افزودن یادداشت شخصی
-          </button>
-        </form>
-
-        @if (d.MyPrivateNotes.Count == 0)
-        {
-          <div class="private-note-box p-3 text-center small text-muted">
-            هنوز یادداشت شخصی روی این مقاله ثبت نکرده‌اید.
-          </div>
-        }
-        else
-        {
-          <div class="d-flex flex-column gap-2">
-            @foreach (var note in d.MyPrivateNotes)
-            {
-              <div class="private-note-box p-3">
-                <p class="small mb-2 lh-lg" style="white-space: pre-wrap;">@note.PrivateText</p>
-                <div class="d-flex justify-content-between align-items-center">
-                  <span class="small text-muted" dir="ltr">@note.UpdatedAt.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</span>
-                  <div class="d-flex gap-1">
-                    <button type="button" class="btn btn-outline-dark btn-sm py-0 px-2" data-bs-toggle="collapse"
-                      data-bs-target="#editNote-@note.Id">
-                      ویرایش
-                    </button>
-                    <form asp-controller="Articles" asp-action="DeleteNote" asp-route-noteId="@note.Id" method="post"
-                      class="m-0 js-confirm-form" data-confirm="آیا از حذف این یادداشت شخصی مطمئن هستید؟">
-                      <input type="hidden" name="articleId" value="@a.Id" />
-                      <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2">حذف</button>
-                    </form>
-                  </div>
-                </div>
-
-                <div class="collapse mt-2 pt-2 border-top border-warning" id="editNote-@note.Id">
-                  <form asp-controller="Articles" asp-action="UpdateNote" asp-route-noteId="@note.Id" method="post"
-                    class="js-note-edit-form" novalidate>
-                    <input type="hidden" name="articleId" value="@a.Id" />
-                    <div class="mb-2">
-                      <textarea class="form-control form-control-sm" name="PrivateText" rows="2"
-                  required>@note.PrivateText</textarea>
-                      <div class="invalid-feedback"></div>
-                    </div>
-                    <button type="submit" class="btn btn-dark btn-sm py-0 px-3">ذخیره</button>
-                  </form>
-                </div>
-              </div>
-            }
-          </div>
-        }
-      }
-      else
-      {
-        <div class="alert alert-secondary small mb-0">
-          <i class="bi bi-eye-slash-fill ms-1"></i>
-          طبق قانون محرمانگی <strong>BR-02</strong>، یادداشت‌های شخصی کاربران حتی برای مدیر سیستم (ادمین) قابل مشاهده
-          نیست.
-        </div>
-      }
-    </div>
-
-    <!-- بخش اشتراک‌گذاری (BR-05, BR-08) -->
-    @if (d.CanManageShares || d.IsAdminViewer)
-    {
-      <div class="card p-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h2 class="h6 fw-bold mb-0">
-            <i class="bi bi-people-fill text-primary ms-1"></i>مدیریت اشتراک‌گذاری (@d.Shares.Count)
-          </h2>
-          <span class="badge bg-primary-subtle text-primary border border-primary-subtle">BR-08</span>
-        </div>
-
-        @if (d.CanManageShares)
-        {
-          @if (Model.ShareErrors.Count > 0)
-          {
-            <div class="alert alert-danger small">
-              <ul class="mb-0 pe-3">
-                @foreach (var err in Model.ShareErrors)
+    <!-- ستون راست: خلاصه علمی و نظرات -->
+    <div class="col-lg-7 d-flex flex-column gap-4">
+        <!-- خلاصه علمی و ضمیمه -->
+        <div class="card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h6 fw-bold mb-0">
+                    <i class="bi bi-file-text text-primary ms-1"></i>خلاصه علمی مقاله
+                </h2>
+                @if (!d.CanEditSummary)
                 {
-                  <li>@err</li>
+                    <span class="badge bg-light text-muted border">فقط خواندنی</span>
                 }
-              </ul>
             </div>
-          }
 
-          <form asp-controller="Articles" asp-action="Share" asp-route-id="@a.Id" method="post" id="shareForm" class="mb-3"
-            novalidate>
-            <label class="form-label small fw-bold" for="shareEmail">ایمیل کاربر مقصد</label>
-            <div class="input-group input-group-sm">
-              <input type="email" class="form-control" id="shareEmail" name="RecipientEmail"
-                value="@Model.ShareForm.RecipientEmail" placeholder="mehdi@pazhoheshyar.ir" dir="ltr" required />
-              <button type="submit" class="btn btn-primary fw-bold">
-                <i class="bi bi-share ms-1"></i>اشتراک‌گذاری
-              </button>
-              <div class="invalid-feedback"></div>
-            </div>
-            <div class="form-text">اشتراک با خودتان یا اشتراک تکراری توسط سرور مسدود می‌شود.</div>
-          </form>
-        }
-
-        @if (d.Shares.Count == 0)
-        {
-          <div class="text-muted small text-center py-2 bg-light rounded-3">
-            این مقاله هنوز با کاربری به اشتراک گذاشته نشده است.
-          </div>
-        }
-        else
-        {
-          <ul class="list-group list-group-flush small">
-            @foreach (var s in d.Shares)
+            @if (d.CanEditSummary)
             {
-              <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
-                <div>
-                  <div class="fw-bold">@s.RecipientName</div>
-                  <div class="text-muted" dir="ltr">@s.RecipientEmail</div>
-                  <span
-                    class="badge badge-status-@s.RecipientReadingStatus mt-1">@s.RecipientReadingStatus.ToPersianLabel()</span>
+                @if (Model.SummaryErrors.Count > 0)
+                {
+                    <div class="alert alert-danger small">
+                        <ul class="mb-0 pe-3">
+                            @foreach (var err in Model.SummaryErrors)
+                            {
+                                <li>@err</li>
+                            }
+                        </ul>
+                    </div>
+                }
+
+                <form asp-controller="Articles" asp-action="SaveSummary" asp-route-id="@a.Id" method="post" enctype="multipart/form-data" id="summaryForm" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold" for="summaryContent">متن خلاصه علمی (حداقل ۵ کاراکتر)</label>
+                        <textarea class="form-control" id="summaryContent" name="Content" rows="5"
+                                  placeholder="نکات کلیدی، نوآوری‌ها و نتایج اصلی مقاله را اینجا بنویسید..." required>@Model.SummaryForm.Content</textarea>
+                        <div class="invalid-feedback"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold" for="summaryAttachment">فایل ضمیمه خلاصه (.pdf یا .docx تا ۲۰ مگابایت - اختیاری)</label>
+                        <input type="file" class="form-control form-control-sm" id="summaryAttachment" name="attachment" accept=".pdf,.docx" />
+                        <div class="invalid-feedback"></div>
+                    </div>
+
+                    @if (d.Summary is not null && !string.IsNullOrWhiteSpace(d.Summary.AttachmentFileName))
+                    {
+                        <div class="d-flex flex-wrap justify-content-between align-items-center bg-light rounded-3 p-2 px-3 mb-3 small border">
+                            <a asp-controller="Articles" asp-action="DownloadAttachment" asp-route-id="@a.Id" class="text-decoration-none">
+                                <i class="bi bi-paperclip ms-1"></i>@d.Summary.AttachmentFileName
+                                (@Math.Round(d.Summary.AttachmentSizeBytes / 1024d, 1) KB)
+                            </a>
+                            <div class="form-check m-0">
+                                <input class="form-check-input" type="checkbox" id="removeAttachment" name="RemoveAttachment" value="true" checked="@Model.SummaryForm.RemoveAttachment" />
+                                <label class="form-check-label text-danger" for="removeAttachment">حذف ضمیمه فعلی</label>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="small text-muted" dir="ltr">
+                            @(d.Summary is not null ? $"Updated: {d.Summary.UpdatedAt.ToLocalTime():yyyy/MM/dd HH:mm}" : "")
+                        </span>
+                        <button type="submit" class="btn btn-primary btn-sm px-4 fw-bold">
+                            <i class="bi bi-save ms-1"></i>ذخیره خلاصه علمی
+                        </button>
+                    </div>
+                </form>
+            }
+            else
+            {
+                @if (d.Summary is not null && !string.IsNullOrWhiteSpace(d.Summary.Content))
+                {
+                    <p class="lh-lg mb-3" style="white-space: pre-wrap;">@d.Summary.Content</p>
+                    @if (!string.IsNullOrWhiteSpace(d.Summary.AttachmentFileName))
+                    {
+                        <a asp-controller="Articles" asp-action="DownloadAttachment" asp-route-id="@a.Id" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-paperclip ms-1"></i>دانلود ضمیمه: @d.Summary.AttachmentFileName
+                        </a>
+                    }
+                    <div class="small text-muted mt-2" dir="ltr">Updated: @d.Summary.UpdatedAt.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</div>
+                }
+                else
+                {
+                    <div class="text-muted small py-3 text-center bg-light rounded-3">
+                        هنوز خلاصه علمی توسط صاحب مقاله ثبت نشده است.
+                    </div>
+                }
+            }
+        </div>
+
+        <!-- نظرات کلی و نظرات بخشی -->
+        <div class="card p-4">
+            <h2 class="h6 fw-bold mb-3">
+                <i class="bi bi-chat-dots text-primary ms-1"></i>نظرات علمی و بازخوردها (@d.Comments.Count)
+            </h2>
+
+            @if (d.CanAddComment)
+            {
+                @if (Model.CommentErrors.Count > 0)
+                {
+                    <div class="alert alert-danger small">
+                        <ul class="mb-0 pe-3">
+                            @foreach (var err in Model.CommentErrors)
+                            {
+                                <li>@err</li>
+                            }
+                        </ul>
+                    </div>
+                }
+
+                <form asp-controller="Articles" asp-action="AddComment" asp-route-id="@a.Id" method="post" id="commentForm" class="mb-4 pb-3 border-bottom" novalidate>
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold" for="commentSection">بخش یا صفحه هدف (اختیاری — برای نظر بخشی)</label>
+                        <input type="text" class="form-control form-control-sm" id="commentSection" name="TargetSection"
+                               value="@Model.CommentForm.TargetSection" placeholder="مثلاً: بخش ۳.۲ - جدول دوم (برای نظر کلی خالی بگذارید)" />
+                        <div class="invalid-feedback"></div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold" for="commentText">متن نظر *</label>
+                        <textarea class="form-control form-control-sm" id="commentText" name="CommentText" rows="3"
+                                  placeholder="نظر، پیشنهاد یا نقد علمی خود را بنویسید..." required>@Model.CommentForm.CommentText</textarea>
+                        <div class="invalid-feedback"></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm px-4">
+                        <i class="bi bi-send ms-1"></i>ثبت نظر
+                    </button>
+                </form>
+            }
+
+            @if (d.Comments.Count == 0)
+            {
+                <div class="text-muted small text-center py-3">هنوز نظری روی این مقاله ثبت نشده است.</div>
+            }
+            else
+            {
+                <div class="d-flex flex-column gap-3">
+                    @foreach (var c in d.Comments)
+                    {
+                        <div class="border rounded-3 p-3 bg-white">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <span class="fw-bold small">@c.AuthorName</span>
+                                    @if (!string.IsNullOrWhiteSpace(c.TargetSection))
+                                    {
+                                        <span class="badge section-comment-badge">
+                                            <i class="bi bi-bookmark ms-1"></i>@c.TargetSection
+                                        </span>
+                                    }
+                                </div>
+                                <span class="small text-muted" dir="ltr">@c.CreatedAt.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</span>
+                            </div>
+
+                            <p class="mb-2 small lh-lg" style="white-space: pre-wrap;">@c.CommentText</p>
+
+                            @if (c.CanEdit || c.CanDelete)
+                            {
+                                <div class="d-flex gap-2">
+                                    @if (c.CanEdit)
+                                    {
+                                        <button type="button" class="btn btn-outline-warning btn-sm py-0 px-2"
+                                                data-bs-toggle="collapse" data-bs-target="#editComment-@c.Id">
+                                            <i class="bi bi-pencil ms-1"></i>ویرایش
+                                        </button>
+                                    }
+                                    @if (c.CanDelete)
+                                    {
+                                        <form asp-controller="Articles" asp-action="DeleteComment" asp-route-commentId="@c.Id" method="post" class="m-0 js-confirm-form"
+                                              data-confirm="آیا از حذف این نظر مطمئن هستید؟">
+                                            <input type="hidden" name="articleId" value="@a.Id" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2">
+                                                <i class="bi bi-trash ms-1"></i>حذف
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            }
+
+                            @if (c.CanEdit)
+                            {
+                                <div class="collapse mt-3 pt-2 border-top" id="editComment-@c.Id">
+                                    <form asp-controller="Articles" asp-action="UpdateComment" asp-route-commentId="@c.Id" method="post" class="js-comment-edit-form" novalidate>
+                                        <input type="hidden" name="articleId" value="@a.Id" />
+                                        <div class="mb-2">
+                                            <input type="text" class="form-control form-control-sm" name="TargetSection"
+                                                   value="@c.TargetSection" placeholder="بخش هدف (اختیاری)" />
+                                            <div class="invalid-feedback"></div>
+                                        </div>
+                                        <div class="mb-2">
+                                            <textarea class="form-control form-control-sm" name="CommentText" rows="2" required>@c.CommentText</textarea>
+                                            <div class="invalid-feedback"></div>
+                                        </div>
+                                        <button type="submit" class="btn btn-warning btn-sm py-0 px-3">ذخیره تغییرات</button>
+                                    </form>
+                                </div>
+                            }
+                        </div>
+                    }
                 </div>
+            }
+        </div>
+    </div>
+
+    <!-- ستون چپ: یادداشت‌های شخصی و اشتراک‌گذاری -->
+    <div class="col-lg-5 d-flex flex-column gap-4">
+        <!-- یادداشت‌های شخصی محرمانه -->
+        <div class="card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h6 fw-bold mb-0">
+                    <i class="bi bi-lock-fill text-warning ms-1"></i>یادداشت‌های شخصی محرمانه
+                </h2>
+                <span class="badge bg-warning-subtle text-dark border border-warning">محرمانه</span>
+            </div>
+
+            @if (d.CanViewPrivateNotes)
+            {
+                <div class="small text-muted mb-3">
+                    این یادداشت‌ها فقط برای خود شما نمایش داده می‌شوند و برای سایر کاربران و حتی مدیر سیستم مخفی هستند.
+                </div>
+
+                @if (Model.NoteErrors.Count > 0)
+                {
+                    <div class="alert alert-danger small">
+                        <ul class="mb-0 pe-3">
+                            @foreach (var err in Model.NoteErrors)
+                            {
+                                <li>@err</li>
+                            }
+                        </ul>
+                    </div>
+                }
+
+                <form asp-controller="Articles" asp-action="AddNote" asp-route-id="@a.Id" method="post" id="noteForm" class="mb-3" novalidate>
+                    <div class="mb-2">
+                        <textarea class="form-control form-control-sm" id="notePrivateText" name="PrivateText" rows="3"
+                                  placeholder="یادداشت محرمانه جدید خود را بنویسید..." required>@Model.NoteForm.PrivateText</textarea>
+                        <div class="invalid-feedback"></div>
+                    </div>
+                    <button type="submit" class="btn btn-warning btn-sm fw-bold px-3">
+                        <i class="bi bi-plus-circle ms-1"></i>افزودن یادداشت شخصی
+                    </button>
+                </form>
+
+                @if (d.MyPrivateNotes.Count == 0)
+                {
+                    <div class="private-note-box p-3 text-center small text-muted">
+                        هنوز یادداشت شخصی روی این مقاله ثبت نکرده‌اید.
+                    </div>
+                }
+                else
+                {
+                    <div class="d-flex flex-column gap-2">
+                        @foreach (var note in d.MyPrivateNotes)
+                        {
+                            <div class="private-note-box p-3">
+                                <p class="small mb-2 lh-lg" style="white-space: pre-wrap;">@note.PrivateText</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="small text-muted" dir="ltr">@note.UpdatedAt.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</span>
+                                    <div class="d-flex gap-1">
+                                        <button type="button" class="btn btn-outline-dark btn-sm py-0 px-2"
+                                                data-bs-toggle="collapse" data-bs-target="#editNote-@note.Id">
+                                            ویرایش
+                                        </button>
+                                        <form asp-controller="Articles" asp-action="DeleteNote" asp-route-noteId="@note.Id" method="post" class="m-0 js-confirm-form"
+                                              data-confirm="آیا از حذف این یادداشت شخصی مطمئن هستید؟">
+                                            <input type="hidden" name="articleId" value="@a.Id" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2">حذف</button>
+                                        </form>
+                                    </div>
+                                </div>
+
+                                <div class="collapse mt-2 pt-2 border-top border-warning" id="editNote-@note.Id">
+                                    <form asp-controller="Articles" asp-action="UpdateNote" asp-route-noteId="@note.Id" method="post" class="js-note-edit-form" novalidate>
+                                        <input type="hidden" name="articleId" value="@a.Id" />
+                                        <div class="mb-2">
+                                            <textarea class="form-control form-control-sm" name="PrivateText" rows="2" required>@note.PrivateText</textarea>
+                                            <div class="invalid-feedback"></div>
+                                        </div>
+                                        <button type="submit" class="btn btn-dark btn-sm py-0 px-3">ذخیره</button>
+                                    </form>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="alert alert-secondary small mb-0">
+                    <i class="bi bi-eye-slash-fill ms-1"></i>
+                    یادداشت‌های شخصی کاربران محرمانه هستند و حتی برای مدیر سیستم قابل مشاهده نیستند.
+                </div>
+            }
+        </div>
+
+        <!-- مدیریت اشتراک‌گذاری -->
+        @if (d.CanManageShares || d.IsAdminViewer)
+        {
+            <div class="card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h6 fw-bold mb-0">
+                        <i class="bi bi-people-fill text-primary ms-1"></i>مدیریت اشتراک‌گذاری (@d.Shares.Count)
+                    </h2>
+                </div>
+
                 @if (d.CanManageShares)
                 {
-                  <form asp-controller="Articles" asp-action="RevokeShare" asp-route-id="@a.Id" method="post"
-                    class="m-0 js-confirm-form"
-                    data-confirm="آیا از لغو اشتراک «@s.RecipientName» مطمئن هستید؟ یادداشت‌های شخصی او حذف می‌شود اما نظراتش باقی می‌ماند (BR-05).">
-                    <input type="hidden" name="recipientId" value="@s.RecipientId" />
-                    <button type="submit" class="btn btn-outline-danger btn-sm">لغو</button>
-                  </form>
+                    @if (Model.ShareErrors.Count > 0)
+                    {
+                        <div class="alert alert-danger small">
+                            <ul class="mb-0 pe-3">
+                                @foreach (var err in Model.ShareErrors)
+                                {
+                                    <li>@err</li>
+                                }
+                            </ul>
+                        </div>
+                    }
+
+                    <form asp-controller="Articles" asp-action="Share" asp-route-id="@a.Id" method="post" id="shareForm" class="mb-3" novalidate>
+                        <label class="form-label small fw-bold" for="shareEmail">ایمیل کاربر مقصد</label>
+                        <div class="input-group input-group-sm">
+                            <input type="email" class="form-control" id="shareEmail" name="RecipientEmail"
+                                   value="@Model.ShareForm.RecipientEmail" placeholder="mehdi@pazhoheshyar.ir" dir="ltr" required />
+                            <button type="submit" class="btn btn-primary fw-bold">
+                                <i class="bi bi-share ms-1"></i>اشتراک‌گذاری
+                            </button>
+                            <div class="invalid-feedback"></div>
+                        </div>
+                        <div class="form-text">امکان اشتراک‌گذاری با خودتان یا ثبت اشتراک تکراری وجود ندارد.</div>
+                    </form>
                 }
-              </li>
-            }
-          </ul>
+
+                @if (d.Shares.Count == 0)
+                {
+                    <div class="text-muted small text-center py-2 bg-light rounded-3">
+                        این مقاله هنوز با کاربری به اشتراک گذاشته نشده است.
+                    </div>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush small">
+                        @foreach (var s in d.Shares)
+                        {
+                            <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                                <div>
+                                    <div class="fw-bold">@s.RecipientName</div>
+                                    <div class="text-muted" dir="ltr">@s.RecipientEmail</div>
+                                    <span class="badge badge-status-@s.RecipientReadingStatus mt-1">@s.RecipientReadingStatus.ToPersianLabel()</span>
+                                </div>
+                                @if (d.CanManageShares)
+                                {
+                                    <form asp-controller="Articles" asp-action="RevokeShare" asp-route-id="@a.Id" method="post" class="m-0 js-confirm-form"
+                                          data-confirm="آیا از لغو اشتراک «@s.RecipientName» مطمئن هستید؟ یادداشت‌های شخصی او حذف می‌شود اما نظراتش باقی می‌ماند.">
+                                        <input type="hidden" name="recipientId" value="@s.RecipientId" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">لغو</button>
+                                    </form>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
         }
-      </div>
-    }
-  </div>
+    </div>
 </div>

@@ -1,473 +1,467 @@
 @inject CurrentUserContext CurrentUser
 @model AdminPageViewModel
 @{
-  ViewData["Title"] = "پنل مدیریت سیستم";
-  var isReports = Model.ActiveTab == "reports";
-  var isUsers = Model.ActiveTab == "users";
-  var isCategories = Model.ActiveTab == "categories";
-  var isArticles = Model.ActiveTab == "articles";
+    ViewData["Title"] = "پنل مدیریت سیستم";
+    var isReports = Model.ActiveTab == "reports";
+    var isUsers = Model.ActiveTab == "users";
+    var isCategories = Model.ActiveTab == "categories";
+    var isArticles = Model.ActiveTab == "articles";
 
-  var categoryFormAction = Model.EditingCategoryId.HasValue
-  ? Url.Action("UpdateCategory", "Admin", new { id = Model.EditingCategoryId.Value })
-  : Url.Action("CreateCategory", "Admin");
+    var categoryFormAction = Model.EditingCategoryId.HasValue
+        ? Url.Action("UpdateCategory", "Admin", new { id = Model.EditingCategoryId.Value })
+        : Url.Action("CreateCategory", "Admin");
 }
 
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
-  <div>
-    <h1 class="h4 fw-bold mb-1">
-      <i class="bi bi-shield-lock text-primary ms-1"></i>پنل مدیریت و نظارت سامانه
-    </h1>
-    <p class="text-muted small mb-0">گزارش‌های تحلیلی پنج‌گانه، کنترل حساب کاربران، مدیریت دسته‌بندی‌ها (BR-09) و نظارت
-      بر مقالات</p>
-  </div>
-  <form asp-controller="Admin" asp-action="ResetData" method="post" class="m-0 js-confirm-form"
-    data-confirm="آیا از بازنشانی تمام داده‌های سامانه به حالت اولیه (seed-data.json) مطمئن هستید؟">
-    <button type="submit" class="btn btn-outline-warning btn-sm fw-bold">
-      <i class="bi bi-arrow-counterclockwise ms-1"></i>بازنشانی داده‌های نمونه
-    </button>
-  </form>
+    <div>
+        <h1 class="h4 fw-bold mb-1">
+            <i class="bi bi-shield-lock text-primary ms-1"></i>پنل مدیریت و نظارت سامانه
+        </h1>
+        <p class="text-muted small mb-0">گزارش‌های تحلیلی، مدیریت حساب کاربران، دسته‌بندی‌ها و نظارت بر مقالات</p>
+    </div>
+    <form asp-controller="Admin" asp-action="ResetData" method="post" class="m-0 js-confirm-form"
+          data-confirm="آیا از بازنشانی تمام داده‌های سامانه به حالت اولیه مطمئن هستید؟">
+        <button type="submit" class="btn btn-outline-warning btn-sm fw-bold">
+            <i class="bi bi-arrow-counterclockwise ms-1"></i>بازنشانی داده‌های نمونه
+        </button>
+    </form>
 </div>
 
 <!-- کارت‌های آماری کلان (KPI) -->
 <div class="row g-3 mb-4">
-  <div class="col-6 col-md-3">
-    <div class="card p-3 border-start border-4 border-primary h-100">
-      <div class="text-muted small">پژوهشگران</div>
-      <div class="fs-3 fw-bold text-primary">@Model.Reports.Kpi.TotalResearchers</div>
+    <div class="col-6 col-md-3">
+        <div class="card p-3 border-start border-4 border-primary h-100">
+            <div class="text-muted small">پژوهشگران</div>
+            <div class="fs-3 fw-bold text-primary">@Model.Reports.Kpi.TotalResearchers</div>
+        </div>
     </div>
-  </div>
-  <div class="col-6 col-md-3">
-    <div class="card p-3 border-start border-4 border-success h-100">
-      <div class="text-muted small">کل مقالات</div>
-      <div class="fs-3 fw-bold text-success">@Model.Reports.Kpi.TotalArticles</div>
+    <div class="col-6 col-md-3">
+        <div class="card p-3 border-start border-4 border-success h-100">
+            <div class="text-muted small">کل مقالات</div>
+            <div class="fs-3 fw-bold text-success">@Model.Reports.Kpi.TotalArticles</div>
+        </div>
     </div>
-  </div>
-  <div class="col-6 col-md-3">
-    <div class="card p-3 border-start border-4 border-info h-100">
-      <div class="text-muted small">کل اشتراک‌گذاری‌ها</div>
-      <div class="fs-3 fw-bold text-info">@Model.Reports.Kpi.TotalShares</div>
+    <div class="col-6 col-md-3">
+        <div class="card p-3 border-start border-4 border-info h-100">
+            <div class="text-muted small">کل اشتراک‌گذاری‌ها</div>
+            <div class="fs-3 fw-bold text-info">@Model.Reports.Kpi.TotalShares</div>
+        </div>
     </div>
-  </div>
-  <div class="col-6 col-md-3">
-    <div class="card p-3 border-start border-4 border-warning h-100">
-      <div class="text-muted small">کل نظرات</div>
-      <div class="fs-3 fw-bold text-warning">@Model.Reports.Kpi.TotalComments</div>
+    <div class="col-6 col-md-3">
+        <div class="card p-3 border-start border-4 border-warning h-100">
+            <div class="text-muted small">کل نظرات</div>
+            <div class="fs-3 fw-bold text-warning">@Model.Reports.Kpi.TotalComments</div>
+        </div>
     </div>
-  </div>
 </div>
 
-<!-- تب‌های ۴گانه پنل ادمین -->
+<!-- تب‌های پنل ادمین -->
 <ul class="nav nav-tabs mb-3" id="adminTabs" role="tablist">
-  <li class="nav-item" role="presentation">
-    <button class="nav-link @(isReports ? "active" : "")" id="reports-tab" data-bs-toggle="tab"
-      data-bs-target="#reportsPane" type="button" role="tab">
-      <i class="bi bi-bar-chart-line ms-1"></i>گزارش‌های آماری پنج‌گانه
-    </button>
-  </li>
-  <li class="nav-item" role="presentation">
-    <button class="nav-link @(isUsers ? "active" : "")" id="users-tab" data-bs-toggle="tab" data-bs-target="#usersPane"
-      type="button" role="tab">
-      <i class="bi bi-people ms-1"></i>مدیریت کاربران (@Model.Users.Count)
-    </button>
-  </li>
-  <li class="nav-item" role="presentation">
-    <button class="nav-link @(isCategories ? "active" : "")" id="categories-tab" data-bs-toggle="tab"
-      data-bs-target="#categoriesPane" type="button" role="tab">
-      <i class="bi bi-tags ms-1"></i>مدیریت دسته‌بندی‌ها (@Model.Categories.Count)
-    </button>
-  </li>
-  <li class="nav-item" role="presentation">
-    <button class="nav-link @(isArticles ? "active" : "")" id="articles-tab" data-bs-toggle="tab"
-      data-bs-target="#articlesPane" type="button" role="tab">
-      <i class="bi bi-journals ms-1"></i>نظارت بر مقالات و نظرات (@Model.Articles.Count)
-    </button>
-  </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link @(isReports ? "active" : "")" id="reports-tab" data-bs-toggle="tab" data-bs-target="#reportsPane" type="button" role="tab">
+            <i class="bi bi-bar-chart-line ms-1"></i>گزارش‌های آماری
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link @(isUsers ? "active" : "")" id="users-tab" data-bs-toggle="tab" data-bs-target="#usersPane" type="button" role="tab">
+            <i class="bi bi-people ms-1"></i>مدیریت کاربران (@Model.Users.Count)
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link @(isCategories ? "active" : "")" id="categories-tab" data-bs-toggle="tab" data-bs-target="#categoriesPane" type="button" role="tab">
+            <i class="bi bi-tags ms-1"></i>مدیریت دسته‌بندی‌ها (@Model.Categories.Count)
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link @(isArticles ? "active" : "")" id="articles-tab" data-bs-toggle="tab" data-bs-target="#articlesPane" type="button" role="tab">
+            <i class="bi bi-journals ms-1"></i>نظارت بر مقالات و نظرات (@Model.Articles.Count)
+        </button>
+    </li>
 </ul>
 
 <div class="tab-content">
-  <!-- تب ۱: گزارش‌های ۵گانه -->
-  <div class="tab-pane fade @(isReports ? "show active" : "")" id="reportsPane" role="tabpanel">
-    <div class="row g-4">
-      <div class="col-lg-6">
-        <div class="card h-100">
-          <div class="card-header bg-white fw-bold">۱. توزیع مقالات به تفکیک دسته‌بندی</div>
-          <div class="table-responsive">
-            <table class="table table-sm table-hover align-middle mb-0">
-              <thead class="table-light">
-                <tr>
-                  <th>دسته‌بندی</th>
-                  <th class="text-center">مقالات</th>
-                  <th class="text-center">اشتراک‌ها</th>
-                  <th class="text-center">سهم</th>
-                </tr>
-              </thead>
-              <tbody>
-                @foreach (var row in Model.Reports.CategoryDistribution)
-                {
-                  <tr>
-                    <td>@row.CategoryTitle</td>
-                    <td class="text-center fw-bold">@row.ArticleCount</td>
-                    <td class="text-center">@row.ShareCount</td>
-                    <td class="text-center">@row.Percentage%</td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
+    <!-- تب ۱: گزارش‌های آماری -->
+    <div class="tab-pane fade @(isReports ? "show active" : "")" id="reportsPane" role="tabpanel">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header bg-white fw-bold">۱. توزیع مقالات به تفکیک دسته‌بندی</div>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>دسته‌بندی</th>
+                                    <th class="text-center">مقالات</th>
+                                    <th class="text-center">اشتراک‌ها</th>
+                                    <th class="text-center">سهم</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var row in Model.Reports.CategoryDistribution)
+                                {
+                                    <tr>
+                                        <td>@row.CategoryTitle</td>
+                                        <td class="text-center fw-bold">@row.ArticleCount</td>
+                                        <td class="text-center">@row.ShareCount</td>
+                                        <td class="text-center">@row.Percentage%</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
 
-      <div class="col-lg-6">
-        <div class="card h-100">
-          <div class="card-header bg-white fw-bold">۲. رتبه‌بندی پژوهشگران برتر</div>
-          <div class="table-responsive">
-            <table class="table table-sm table-hover align-middle mb-0">
-              <thead class="table-light">
-                <tr>
-                  <th>پژوهشگر</th>
-                  <th class="text-center">ثبت‌شده</th>
-                  <th class="text-center">تمام‌شده</th>
-                  <th class="text-center">اشتراک</th>
-                  <th class="text-center">نظر</th>
-                </tr>
-              </thead>
-              <tbody>
-                @foreach (var r in Model.Reports.ResearcherRanking)
-                {
-                  <tr>
-                    <td>
-                      <div class="fw-bold small">@r.FullName</div>
-                      @if (!r.IsActive)
-                      {
-                        <span class="badge bg-danger">مسدود</span>
-                      }
-                    </td>
-                    <td class="text-center fw-bold">@r.OwnedArticles</td>
-                    <td class="text-center text-success">@r.CompletedArticles</td>
-                    <td class="text-center">@r.SharesGiven</td>
-                    <td class="text-center">@r.CommentsCount</td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header bg-white fw-bold">۲. رتبه‌بندی پژوهشگران برتر</div>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>پژوهشگر</th>
+                                    <th class="text-center">ثبت‌شده</th>
+                                    <th class="text-center">تمام‌شده</th>
+                                    <th class="text-center">اشتراک</th>
+                                    <th class="text-center">نظر</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var r in Model.Reports.ResearcherRanking)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="fw-bold small">@r.FullName</div>
+                                            @if (!r.IsActive)
+                                            {
+                                                <span class="badge bg-danger">مسدود</span>
+                                            }
+                                        </td>
+                                        <td class="text-center fw-bold">@r.OwnedArticles</td>
+                                        <td class="text-center text-success">@r.CompletedArticles</td>
+                                        <td class="text-center">@r.SharesGiven</td>
+                                        <td class="text-center">@r.CommentsCount</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
 
-      <div class="col-lg-12">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header bg-white fw-bold">۳. قیف پیشرفت مطالعه شخصی و اشتراکی به تفکیک ماه</div>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered text-center align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th rowspan="2">ماه (میلادی)</th>
+                                    <th colspan="3">مطالعه شخصی (صاحب مقاله)</th>
+                                    <th colspan="3">مطالعه اشتراکی (گیرندگان)</th>
+                                </tr>
+                                <tr>
+                                    <th>در صف</th>
+                                    <th>در حال مطالعه</th>
+                                    <th>تمام شده</th>
+                                    <th>در صف</th>
+                                    <th>در حال مطالعه</th>
+                                    <th>تمام شده</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var m in Model.Reports.MonthlyProgress)
+                                {
+                                    <tr>
+                                        <td dir="ltr" class="fw-bold">@m.MonthKey</td>
+                                        <td>@m.OwnerToRead</td>
+                                        <td>@m.OwnerReading</td>
+                                        <td class="text-success fw-bold">@m.OwnerCompleted</td>
+                                        <td>@m.SharedToRead</td>
+                                        <td>@m.SharedReading</td>
+                                        <td class="text-success fw-bold">@m.SharedCompleted</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="card h-100">
+                    <div class="card-header bg-white fw-bold">۴. مقالات پربحث با تفکیک نظر کلی و نظر بخشی</div>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>عنوان مقاله</th>
+                                    <th class="text-center">کل نظرات</th>
+                                    <th class="text-center">کلی</th>
+                                    <th class="text-center">بخشی</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var d in Model.Reports.ArticleDiscussions)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="small fw-bold">@d.Title</div>
+                                            <div class="text-muted small">@d.OwnerName</div>
+                                        </td>
+                                        <td class="text-center fw-bold">@d.TotalComments</td>
+                                        <td class="text-center">@d.GeneralComments</td>
+                                        <td class="text-center text-primary fw-bold">@d.SectionComments</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card h-100 p-3">
+                    <h2 class="h6 fw-bold border-bottom pb-2 mb-3">۵. حجم کل فایل‌ها و تفکیک فرمت‌ها</h2>
+                    <div class="display-6 fw-bold text-primary mb-2" dir="ltr">
+                        @Model.Reports.Storage.TotalMegabytes MB
+                    </div>
+                    <ul class="list-group list-group-flush small">
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span>حجم فایل‌های مقاله</span>
+                            <strong dir="ltr">@Math.Round(Model.Reports.Storage.ArticleFilesBytes / (1024d * 1024d), 2) MB</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span>حجم ضمیمه خلاصه‌ها</span>
+                            <strong dir="ltr">@Math.Round(Model.Reports.Storage.AttachmentFilesBytes / (1024d * 1024d), 2) MB</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span>تعداد فایل‌های PDF</span>
+                            <span class="badge bg-danger-subtle text-danger border">@Model.Reports.Storage.PdfFilesCount</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span>تعداد فایل‌های DOCX</span>
+                            <span class="badge bg-primary-subtle text-primary border">@Model.Reports.Storage.DocxFilesCount</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span>تعداد لینک‌های اینترنتی</span>
+                            <span class="badge bg-info-subtle text-dark border">@Model.Reports.Storage.ExternalLinksCount</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- تب ۲: مدیریت کاربران -->
+    <div class="tab-pane fade @(isUsers ? "show active" : "")" id="usersPane" role="tabpanel">
         <div class="card">
-          <div class="card-header bg-white fw-bold">۳. قیف پیشرفت مطالعه شخصی و اشتراکی به تفکیک ماه</div>
-          <div class="table-responsive">
-            <table class="table table-sm table-bordered text-center align-middle mb-0">
-              <thead class="table-light">
-                <tr>
-                  <th rowspan="2">ماه (میلادی)</th>
-                  <th colspan="3">مطالعه شخصی (صاحب مقاله)</th>
-                  <th colspan="3">مطالعه اشتراکی (گیرندگان)</th>
-                </tr>
-                <tr>
-                  <th>در صف</th>
-                  <th>در حال مطالعه</th>
-                  <th>تمام شده</th>
-                  <th>در صف</th>
-                  <th>در حال مطالعه</th>
-                  <th>تمام شده</th>
-                </tr>
-              </thead>
-              <tbody>
-                @foreach (var m in Model.Reports.MonthlyProgress)
-                {
-                  <tr>
-                    <td dir="ltr" class="fw-bold">@m.MonthKey</td>
-                    <td>@m.OwnerToRead</td>
-                    <td>@m.OwnerReading</td>
-                    <td class="text-success fw-bold">@m.OwnerCompleted</td>
-                    <td>@m.SharedToRead</td>
-                    <td>@m.SharedReading</td>
-                    <td class="text-success fw-bold">@m.SharedCompleted</td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>نام و نام خانوادگی</th>
+                            <th>ایمیل</th>
+                            <th class="text-center">نقش</th>
+                            <th class="text-center">مقالات / اشتراکی</th>
+                            <th class="text-center">وضعیت حساب</th>
+                            <th class="text-center">عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var u in Model.Users)
+                        {
+                            <tr>
+                                <td class="fw-bold">@u.FullName</td>
+                                <td dir="ltr" class="small">@u.Email</td>
+                                <td class="text-center">
+                                    <span class="badge @(u.Role == UserRole.Admin ? "bg-dark" : "bg-light text-dark border")">
+                                        @u.Role.ToPersianLabel()
+                                    </span>
+                                </td>
+                                <td class="text-center small">@u.OwnedArticlesCount ثبت‌شده | @u.SharedReceivedCount دریافتی</td>
+                                <td class="text-center">
+                                    @if (u.IsActive)
+                                    {
+                                        <span class="badge bg-success">فعال</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">مسدود شده</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    @if (u.Id == CurrentUser.UserId)
+                                    {
+                                        <span class="small text-muted">حساب جاری</span>
+                                    }
+                                    else
+                                    {
+                                        <form asp-controller="Admin" asp-action="SetUserStatus" asp-route-id="@u.Id" method="post" class="m-0">
+                                            <input type="hidden" name="isActive" value="@(u.IsActive ? "false" : "true")" />
+                                            @if (u.IsActive)
+                                            {
+                                                <button type="submit" class="btn btn-outline-danger btn-sm">مسدود کردن حساب</button>
+                                            }
+                                            else
+                                            {
+                                                <button type="submit" class="btn btn-outline-success btn-sm">فعال‌سازی مجدد</button>
+                                            }
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         </div>
-      </div>
-
-      <div class="col-lg-7">
-        <div class="card h-100">
-          <div class="card-header bg-white fw-bold">۴. مقالات پربحث با تفکیک نظر کلی و نظر بخشی</div>
-          <div class="table-responsive">
-            <table class="table table-sm table-hover align-middle mb-0">
-              <thead class="table-light">
-                <tr>
-                  <th>عنوان مقاله</th>
-                  <th class="text-center">کل نظرات</th>
-                  <th class="text-center">کلی</th>
-                  <th class="text-center">بخشی</th>
-                </tr>
-              </thead>
-              <tbody>
-                @foreach (var d in Model.Reports.ArticleDiscussions)
-                {
-                  <tr>
-                    <td>
-                      <div class="small fw-bold">@d.Title</div>
-                      <div class="text-muted small">@d.OwnerName</div>
-                    </td>
-                    <td class="text-center fw-bold">@d.TotalComments</td>
-                    <td class="text-center">@d.GeneralComments</td>
-                    <td class="text-center text-primary fw-bold">@d.SectionComments</td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-lg-5">
-        <div class="card h-100 p-3">
-          <h2 class="h6 fw-bold border-bottom pb-2 mb-3">۵. حجم کل فایل‌ها و تفکیک فرمت‌ها</h2>
-          <div class="display-6 fw-bold text-primary mb-2" dir="ltr">
-            @Model.Reports.Storage.TotalMegabytes MB
-          </div>
-          <ul class="list-group list-group-flush small">
-            <li class="list-group-item d-flex justify-content-between px-0">
-              <span>حجم فایل‌های مقاله</span>
-              <strong dir="ltr">@Math.Round(Model.Reports.Storage.ArticleFilesBytes / (1024d * 1024d), 2) MB</strong>
-            </li>
-            <li class="list-group-item d-flex justify-content-between px-0">
-              <span>حجم ضمیمه خلاصه‌ها</span>
-              <strong dir="ltr">@Math.Round(Model.Reports.Storage.AttachmentFilesBytes / (1024d * 1024d), 2) MB</strong>
-            </li>
-            <li class="list-group-item d-flex justify-content-between px-0">
-              <span>تعداد فایل‌های PDF</span>
-              <span class="badge bg-danger-subtle text-danger border">@Model.Reports.Storage.PdfFilesCount</span>
-            </li>
-            <li class="list-group-item d-flex justify-content-between px-0">
-              <span>تعداد فایل‌های DOCX</span>
-              <span class="badge bg-primary-subtle text-primary border">@Model.Reports.Storage.DocxFilesCount</span>
-            </li>
-            <li class="list-group-item d-flex justify-content-between px-0">
-              <span>تعداد لینک‌های اینترنتی</span>
-              <span class="badge bg-info-subtle text-dark border">@Model.Reports.Storage.ExternalLinksCount</span>
-            </li>
-          </ul>
-        </div>
-      </div>
     </div>
-  </div>
 
-  <!-- تب ۲: مدیریت کاربران -->
-  <div class="tab-pane fade @(isUsers ? "show active" : "")" id="usersPane" role="tabpanel">
-    <div class="card">
-      <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-          <thead class="table-light">
-            <tr>
-              <th>نام و نام خانوادگی</th>
-              <th>ایمیل</th>
-              <th class="text-center">نقش</th>
-              <th class="text-center">مقالات / اشتراکی</th>
-              <th class="text-center">وضعیت حساب</th>
-              <th class="text-center">عملیات</th>
-            </tr>
-          </thead>
-          <tbody>
-            @foreach (var u in Model.Users)
-            {
-              <tr>
-                <td class="fw-bold">@u.FullName</td>
-                <td dir="ltr" class="small">@u.Email</td>
-                <td class="text-center">
-                  <span class="badge @(u.Role == UserRole.Admin ? "bg-dark" : "bg-light text-dark border")">
-                    @u.Role.ToPersianLabel()
-                  </span>
-                </td>
-                <td class="text-center small">@u.OwnedArticlesCount ثبت‌شده | @u.SharedReceivedCount دریافتی</td>
-                <td class="text-center">
-                  @if (u.IsActive)
-                  {
-                    <span class="badge bg-success">فعال</span>
-                  }
-                  else
-                  {
-                    <span class="badge bg-danger">مسدود شده</span>
-                  }
-                </td>
-                <td class="text-center">
-                  @if (u.Id == CurrentUser.UserId)
-                  {
-                    <span class="small text-muted">حساب جاری</span>
-                  }
-                  else
-                  {
-                    <form asp-controller="Admin" asp-action="SetUserStatus" asp-route-id="@u.Id" method="post" class="m-0">
-                      <input type="hidden" name="isActive" value="@(u.IsActive ? "false" : "true")" />
-                      @if (u.IsActive)
-                      {
-                        <button type="submit" class="btn btn-outline-danger btn-sm">مسدود کردن حساب</button>
-                      }
-                      else
-                      {
-                        <button type="submit" class="btn btn-outline-success btn-sm">فعال‌سازی مجدد</button>
-                      }
+    <!-- تب ۳: مدیریت دسته‌بندی‌ها -->
+    <div class="tab-pane fade @(isCategories ? "show active" : "")" id="categoriesPane" role="tabpanel">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card p-3">
+                    <h2 class="h6 fw-bold mb-3" id="categoryFormTitle">
+                        @(Model.EditingCategoryId.HasValue ? "ویرایش دسته‌بندی" : "افزودن دسته‌بندی جدید")
+                    </h2>
+
+                    @if (Model.CategoryErrors.Count > 0)
+                    {
+                        <div class="alert alert-danger small">
+                            <ul class="mb-0 pe-3">
+                                @foreach (var err in Model.CategoryErrors)
+                                {
+                                    <li>@err</li>
+                                }
+                            </ul>
+                        </div>
+                    }
+
+                    <form id="categoryForm" action="@categoryFormAction" method="post"
+                          data-create-url="@Url.Action("CreateCategory", "Admin")"
+                          data-edit-base-url="/Admin/UpdateCategory" novalidate>
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold" for="categoryTitle">عنوان دسته‌بندی *</label>
+                            <input type="text" class="form-control form-control-sm" id="categoryTitle" name="Title"
+                                   value="@Model.CategoryForm.Title" placeholder="مثلاً: رایانش ابری" required />
+                            <div class="invalid-feedback"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold" for="categoryDescription">توضیحات (اختیاری)</label>
+                            <textarea class="form-control form-control-sm" id="categoryDescription" name="Description" rows="3"
+                                      placeholder="شرح کوتاه موضوعات این دسته‌بندی...">@Model.CategoryForm.Description</textarea>
+                            <div class="invalid-feedback"></div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary btn-sm fw-bold px-3">ذخیره دسته‌بندی</button>
+                            <button type="button" id="btnCancelEditCategory"
+                                    class="btn btn-outline-secondary btn-sm @(Model.EditingCategoryId.HasValue ? "" : "d-none")">
+                                انصراف
+                            </button>
+                        </div>
                     </form>
-                  }
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- تب ۳: مدیریت دسته‌بندی‌ها (BR-09) -->
-  <div class="tab-pane fade @(isCategories ? "show active" : "")" id="categoriesPane" role="tabpanel">
-    <div class="row g-4">
-      <div class="col-lg-4">
-        <div class="card p-3">
-          <h2 class="h6 fw-bold mb-3" id="categoryFormTitle">
-            @(Model.EditingCategoryId.HasValue ? "ویرایش دسته‌بندی" : "افزودن دسته‌بندی جدید")
-          </h2>
-
-          @if (Model.CategoryErrors.Count > 0)
-          {
-            <div class="alert alert-danger small">
-              <ul class="mb-0 pe-3">
-                @foreach (var err in Model.CategoryErrors)
-                {
-                  <li>@err</li>
-                }
-              </ul>
-            </div>
-          }
-
-          <form id="categoryForm" action="@categoryFormAction" method="post"
-            data-create-url="@Url.Action("CreateCategory", "Admin")" data-edit-base-url="/Admin/UpdateCategory"
-            novalidate>
-            @Html.AntiForgeryToken()
-
-            <div class="mb-3">
-              <label class="form-label small fw-bold" for="categoryTitle">عنوان دسته‌بندی *</label>
-              <input type="text" class="form-control form-control-sm" id="categoryTitle" name="Title"
-                value="@Model.CategoryForm.Title" placeholder="مثلاً: رایانش ابری" required />
-              <div class="invalid-feedback"></div>
+                </div>
             </div>
 
-            <div class="mb-3">
-              <label class="form-label small fw-bold" for="categoryDescription">توضیحات (اختیاری)</label>
-              <textarea class="form-control form-control-sm" id="categoryDescription" name="Description" rows="3"
-                placeholder="شرح کوتاه موضوعات این دسته‌بندی...">@Model.CategoryForm.Description</textarea>
-              <div class="invalid-feedback"></div>
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>عنوان دسته‌بندی</th>
+                                    <th class="text-center">مقالات فعال</th>
+                                    <th class="text-center">عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var c in Model.Categories)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="fw-bold">@c.Title</div>
+                                            @if (!string.IsNullOrWhiteSpace(c.Description))
+                                            {
+                                                <div class="small text-muted">@c.Description</div>
+                                            }
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge @(c.ArticleCount > 0 ? "bg-primary" : "bg-light text-dark border")">
+                                                @c.ArticleCount
+                                            </span>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="btn-group btn-group-sm">
+                                                <button type="button" class="btn btn-outline-warning js-edit-category"
+                                                        data-id="@c.Id"
+                                                        data-title="@c.Title"
+                                                        data-description="@c.Description">
+                                                    ویرایش
+                                                </button>
+                                                <form asp-controller="Admin" asp-action="DeleteCategory" asp-route-id="@c.Id" method="post" class="d-inline m-0 js-confirm-form"
+                                                      data-confirm="آیا از حذف دسته‌بندی «@c.Title» مطمئن هستید؟">
+                                                    <button type="submit" class="btn btn-outline-danger rounded-start-0">حذف</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
-
-            <div class="d-flex gap-2">
-              <button type="submit" class="btn btn-primary btn-sm fw-bold px-3">ذخیره دسته‌بندی</button>
-              <button type="button" id="btnCancelEditCategory"
-                class="btn btn-outline-secondary btn-sm @(Model.EditingCategoryId.HasValue ? "" : "d-none")">
-                انصراف
-              </button>
-            </div>
-          </form>
         </div>
-      </div>
+    </div>
 
-      <div class="col-lg-8">
+    <!-- تب ۴: نظارت بر مقالات و نظرات -->
+    <div class="tab-pane fade @(isArticles ? "show active" : "")" id="articlesPane" role="tabpanel">
         <div class="card">
-          <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-              <thead class="table-light">
-                <tr>
-                  <th>عنوان دسته‌بندی</th>
-                  <th class="text-center">مقالات فعال</th>
-                  <th class="text-center">عملیات</th>
-                </tr>
-              </thead>
-              <tbody>
-                @foreach (var c in Model.Categories)
-                {
-                  <tr>
-                    <td>
-                      <div class="fw-bold">@c.Title</div>
-                      @if (!string.IsNullOrWhiteSpace(c.Description))
-                      {
-                        <div class="small text-muted">@c.Description</div>
-                      }
-                    </td>
-                    <td class="text-center">
-                      <span class="badge @(c.ArticleCount > 0 ? "bg-primary" : "bg-light text-dark border")">
-                        @c.ArticleCount
-                      </span>
-                    </td>
-                    <td class="text-center">
-                      <div class="btn-group btn-group-sm">
-                        <button type="button" class="btn btn-outline-warning js-edit-category" data-id="@c.Id"
-                          data-title="@c.Title" data-description="@c.Description">
-                          ویرایش
-                        </button>
-                        <form asp-controller="Admin" asp-action="DeleteCategory" asp-route-id="@c.Id" method="post"
-                          class="d-inline m-0 js-confirm-form"
-                          data-confirm="آیا از حذف دسته‌بندی «@c.Title» مطمئن هستید؟">
-                          <button type="submit" class="btn btn-outline-danger rounded-start-0">حذف</button>
-                        </form>
-                      </div>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>عنوان مقاله</th>
+                            <th>صاحب مقاله</th>
+                            <th>دسته‌بندی</th>
+                            <th class="text-center">اشتراک / نظر</th>
+                            <th class="text-center">عملیات نظارتی</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Articles)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">@item.Title</div>
+                                    <div class="small text-muted">@item.Authors (@item.PublishYear)</div>
+                                </td>
+                                <td class="small">@item.OwnerName</td>
+                                <td><span class="badge bg-light text-dark border">@item.CategoryTitle</span></td>
+                                <td class="text-center small">@item.SharesCount اشتراک | @item.CommentsCount نظر</td>
+                                <td class="text-center">
+                                    <div class="btn-group btn-group-sm">
+                                        <a class="btn btn-outline-primary" asp-controller="Articles" asp-action="Details" asp-route-id="@item.Id">
+                                            مشاهده و نظارت نظرات
+                                        </a>
+                                        <form asp-controller="Articles" asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline m-0 js-confirm-form"
+                                              data-confirm="آیا از حذف کامل مقاله «@item.Title» مطمئن هستید؟">
+                                            <input type="hidden" name="returnUrl" value="/Admin?tab=articles" />
+                                            <button type="submit" class="btn btn-outline-danger rounded-start-0">حذف</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         </div>
-      </div>
     </div>
-  </div>
-
-  <!-- تب ۴: نظارت بر مقالات و نظرات -->
-  <div class="tab-pane fade @(isArticles ? "show active" : "")" id="articlesPane" role="tabpanel">
-    <div class="card">
-      <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-          <thead class="table-light">
-            <tr>
-              <th>عنوان مقاله</th>
-              <th>صاحب مقاله</th>
-              <th>دسته‌بندی</th>
-              <th class="text-center">اشتراک / نظر</th>
-              <th class="text-center">عملیات نظارتی</th>
-            </tr>
-          </thead>
-          <tbody>
-            @foreach (var item in Model.Articles)
-            {
-              <tr>
-                <td>
-                  <div class="fw-bold">@item.Title</div>
-                  <div class="small text-muted">@item.Authors (@item.PublishYear)</div>
-                </td>
-                <td class="small">@item.OwnerName</td>
-                <td><span class="badge bg-light text-dark border">@item.CategoryTitle</span></td>
-                <td class="text-center small">@item.SharesCount اشتراک | @item.CommentsCount نظر</td>
-                <td class="text-center">
-                  <div class="btn-group btn-group-sm">
-                    <a class="btn btn-outline-primary" asp-controller="Articles" asp-action="Details"
-                      asp-route-id="@item.Id">
-                      مشاهده و نظارت نظرات
-                    </a>
-                    <form asp-controller="Articles" asp-action="Delete" asp-route-id="@item.Id" method="post"
-                      class="d-inline m-0 js-confirm-form"
-                      data-confirm="آیا از حذف آبشاری مقاله «@item.Title» مطمئن هستید؟">
-                      <input type="hidden" name="returnUrl" value="/Admin?tab=articles" />
-                      <button type="submit" class="btn btn-outline-danger rounded-start-0">حذف</button>
-                    </form>
-                  </div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
 </div>

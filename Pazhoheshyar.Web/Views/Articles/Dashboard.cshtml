@@ -1,324 +1,324 @@
 @model DashboardPageViewModel
 @{
-  ViewData["Title"] = "داشبورد مقالات من";
-  var formAction = Model.ModalMode == "edit" && Model.ArticleForm.Id.HasValue
-  ? Url.Action("Edit", "Articles", new { id = Model.ArticleForm.Id.Value })
-  : Url.Action("Create", "Articles");
-  var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
-  var hasFilter = !string.IsNullOrWhiteSpace(Model.Filter.Search)
-  || Model.Filter.CategoryId.HasValue
-  || Model.Filter.Status.HasValue;
+    ViewData["Title"] = "داشبورد مقالات من";
+    var formAction = Model.ModalMode == "edit" && Model.ArticleForm.Id.HasValue
+        ? Url.Action("Edit", "Articles", new { id = Model.ArticleForm.Id.Value })
+        : Url.Action("Create", "Articles");
+    var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+    var hasFilter = !string.IsNullOrWhiteSpace(Model.Filter.Search)
+                    || Model.Filter.CategoryId.HasValue
+                    || Model.Filter.Status.HasValue;
 }
 
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
-  <div>
-    <h1 class="h4 fw-bold mb-1">کتابخانه و داشبورد مقالات من</h1>
-    <p class="text-muted small mb-0">مدیریت مقالات، جست‌وجو در عنوان و خلاصه علمی، پیگیری وضعیت مطالعه و ثبت فایل یا
-      لینک</p>
-  </div>
-  <button type="button" class="btn btn-primary px-4 fw-bold" id="btnAddArticle">
-    <i class="bi bi-plus-circle ms-1"></i>افزودن مقاله جدید
-  </button>
+    <div>
+        <h1 class="h4 fw-bold mb-1">کتابخانه و داشبورد مقالات من</h1>
+        <p class="text-muted small mb-0">مدیریت مقالات، جست‌وجو در عنوان و خلاصه علمی، پیگیری وضعیت مطالعه و ثبت فایل یا لینک</p>
+    </div>
+    <button type="button" class="btn btn-primary px-4 fw-bold" id="btnAddArticle">
+        <i class="bi bi-plus-circle ms-1"></i>افزودن مقاله جدید
+    </button>
 </div>
 
 <div class="row g-3 mb-4">
-  <div class="col-6 col-md-3">
-    <div class="card p-3 border-start border-4 border-primary h-100">
-      <div class="text-muted small">کل مقالات من</div>
-      <div class="fs-3 fw-bold text-primary">@Model.Stats.TotalArticles</div>
+    <div class="col-6 col-md-3">
+        <div class="card p-3 border-start border-4 border-primary h-100">
+            <div class="text-muted small">کل مقالات من</div>
+            <div class="fs-3 fw-bold text-primary">@Model.Stats.TotalArticles</div>
+        </div>
     </div>
-  </div>
-  <div class="col-6 col-md-3">
-    <div class="card p-3 border-start border-4 border-secondary h-100">
-      <div class="text-muted small">در صف مطالعه</div>
-      <div class="fs-3 fw-bold text-secondary">@Model.Stats.ToReadCount</div>
+    <div class="col-6 col-md-3">
+        <div class="card p-3 border-start border-4 border-secondary h-100">
+            <div class="text-muted small">در صف مطالعه</div>
+            <div class="fs-3 fw-bold text-secondary">@Model.Stats.ToReadCount</div>
+        </div>
     </div>
-  </div>
-  <div class="col-6 col-md-3">
-    <div class="card p-3 border-start border-4 border-warning h-100">
-      <div class="text-muted small">در حال مطالعه</div>
-      <div class="fs-3 fw-bold text-warning">@Model.Stats.ReadingCount</div>
+    <div class="col-6 col-md-3">
+        <div class="card p-3 border-start border-4 border-warning h-100">
+            <div class="text-muted small">در حال مطالعه</div>
+            <div class="fs-3 fw-bold text-warning">@Model.Stats.ReadingCount</div>
+        </div>
     </div>
-  </div>
-  <div class="col-6 col-md-3">
-    <div class="card p-3 border-start border-4 border-success h-100">
-      <div class="text-muted small">تمام شده</div>
-      <div class="fs-3 fw-bold text-success">@Model.Stats.CompletedCount</div>
+    <div class="col-6 col-md-3">
+        <div class="card p-3 border-start border-4 border-success h-100">
+            <div class="text-muted small">تمام شده</div>
+            <div class="fs-3 fw-bold text-success">@Model.Stats.CompletedCount</div>
+        </div>
     </div>
-  </div>
 </div>
 
 <div class="card p-3 mb-4">
-  <form asp-controller="Articles" asp-action="Dashboard" method="get" class="row g-2 align-items-end">
-    <div class="col-md-5">
-      <label class="form-label small fw-bold" for="filterSearch">جست‌وجو (عنوان، نویسنده، DOI یا متن خلاصه)</label>
-      <div class="input-group">
-        <span class="input-group-text"><i class="bi bi-search"></i></span>
-        <input type="text" class="form-control" id="filterSearch" name="search" value="@Model.Filter.Search"
-          placeholder="مثلاً: گرادیان یا XGBoost..." />
-      </div>
-    </div>
-    <div class="col-md-3">
-      <label class="form-label small fw-bold" for="filterCategory">دسته‌بندی</label>
-      <select class="form-select" id="filterCategory" name="categoryId">
-        <option value="">همه دسته‌بندی‌ها</option>
-        @foreach (var cat in Model.Categories)
-        {
-          <option value="@cat.Id" selected="@(Model.Filter.CategoryId == cat.Id)">@cat.Title</option>
-        }
-      </select>
-    </div>
-    <div class="col-md-2">
-      <label class="form-label small fw-bold" for="filterStatus">وضعیت مطالعه</label>
-      <select class="form-select" id="filterStatus" name="status">
-        <option value="">همه وضعیت‌ها</option>
-        @foreach (var st in Enum.GetValues<ReadingStatus>())
-        {
-          <option value="@st" selected="@(Model.Filter.Status == st)">@st.ToPersianLabel()</option>
-        }
-      </select>
-    </div>
-    <div class="col-md-2 d-flex gap-2">
-      <button type="submit" class="btn btn-primary w-100">اعمال</button>
-      @if (hasFilter)
-      {
-        <a asp-controller="Articles" asp-action="Dashboard" class="btn btn-outline-secondary" title="پاک‌سازی فیلتر">
-          <i class="bi bi-x-lg"></i>
-        </a>
-      }
-    </div>
-  </form>
+    <form asp-controller="Articles" asp-action="Dashboard" method="get" class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label small fw-bold" for="filterSearch">جست‌وجو (عنوان، نویسنده، DOI یا متن خلاصه)</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" class="form-control" id="filterSearch" name="search"
+                       value="@Model.Filter.Search" placeholder="مثلاً: گرادیان یا XGBoost..." />
+            </div>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-bold" for="filterCategory">دسته‌بندی</label>
+            <select class="form-select" id="filterCategory" name="categoryId">
+                <option value="">همه دسته‌بندی‌ها</option>
+                @foreach (var cat in Model.Categories)
+                {
+                    <option value="@cat.Id" selected="@(Model.Filter.CategoryId == cat.Id)">@cat.Title</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-bold" for="filterStatus">وضعیت مطالعه</label>
+            <select class="form-select" id="filterStatus" name="status">
+                <option value="">همه وضعیت‌ها</option>
+                @foreach (var st in Enum.GetValues<ReadingStatus>())
+                {
+                    <option value="@st" selected="@(Model.Filter.Status == st)">@st.ToPersianLabel()</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary w-100">اعمال</button>
+            @if (hasFilter)
+            {
+                <a asp-controller="Articles" asp-action="Dashboard" class="btn btn-outline-secondary" title="پاک‌سازی فیلتر">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+            }
+        </div>
+    </form>
 </div>
 
 <div class="card">
-  <div class="table-responsive">
-    <table class="table table-hover align-middle mb-0">
-      <thead class="table-light">
-        <tr>
-          <th>عنوان مقاله و نویسندگان</th>
-          <th>دسته‌بندی</th>
-          <th class="text-center">سال</th>
-          <th>فایل / لینک</th>
-          <th style="min-width: 170px;">وضعیت مطالعه</th>
-          <th class="text-center">خلاصه / اشتراک</th>
-          <th class="text-center">عملیات</th>
-        </tr>
-      </thead>
-      <tbody>
-        @if (Model.Articles.Items.Count == 0)
-        {
-          <tr>
-            <td colspan="7" class="text-center py-5 text-muted">
-              <i class="bi bi-inbox fs-1 d-block mb-2"></i>
-              هیچ مقاله‌ای مطابق جست‌وجو یا فیلتر فعلی یافت نشد.
-            </td>
-          </tr>
-        }
-        else
-        {
-          @foreach (var item in Model.Articles.Items)
-          {
-            <tr>
-              <td>
-                <a class="fw-bold text-decoration-none d-block" asp-controller="Articles" asp-action="Details"
-                  asp-route-id="@item.Id">
-                  @item.Title
-                </a>
-                <div class="small text-muted">@item.Authors</div>
-                @if (!string.IsNullOrWhiteSpace(item.Doi))
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>عنوان مقاله و نویسندگان</th>
+                    <th>دسته‌بندی</th>
+                    <th class="text-center">سال</th>
+                    <th>فایل / لینک</th>
+                    <th style="min-width: 170px;">وضعیت مطالعه</th>
+                    <th class="text-center">خلاصه / اشتراک</th>
+                    <th class="text-center">عملیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Articles.Items.Count == 0)
                 {
-                  <div class="small text-secondary" dir="ltr">DOI: @item.Doi</div>
-                }
-              </td>
-              <td><span class="badge bg-light text-dark border">@item.CategoryTitle</span></td>
-              <td class="text-center">@item.PublishYear</td>
-              <td>
-                @if (item.IsExternalLink)
-                {
-                  <a href="@item.FilePathOrUrl" target="_blank" rel="noopener noreferrer" class="btn btn-outline-info btn-sm">
-                    <i class="bi bi-link-45deg ms-1"></i>لینک مقاله
-                  </a>
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                            هیچ مقاله‌ای مطابق جست‌وجو یا فیلتر فعلی یافت نشد.
+                        </td>
+                    </tr>
                 }
                 else
                 {
-                  <a asp-controller="Articles" asp-action="DownloadFile" asp-route-id="@item.Id"
-                    class="btn btn-outline-secondary btn-sm" title="@item.FileName">
-                    <i class="bi bi-file-earmark-arrow-down ms-1"></i>@(item.FileName ?? "دانلود فایل")
-                  </a>
-                }
-              </td>
-              <td>
-                <form asp-controller="Articles" asp-action="UpdateStatus" asp-route-id="@item.Id" method="post" class="m-0">
-                  <input type="hidden" name="returnUrl" value="@returnUrl" />
-                  <select name="status" class="form-select form-select-sm js-auto-submit badge-status-@item.ReadingStatus">
-                    @foreach (var st in Enum.GetValues<ReadingStatus>())
+                    @foreach (var item in Model.Articles.Items)
                     {
-                      <option value="@st" selected="@(item.ReadingStatus == st)">@st.ToPersianLabel()</option>
+                        <tr>
+                            <td>
+                                <a class="fw-bold text-decoration-none d-block" asp-controller="Articles" asp-action="Details" asp-route-id="@item.Id">
+                                    @item.Title
+                                </a>
+                                <div class="small text-muted">@item.Authors</div>
+                                @if (!string.IsNullOrWhiteSpace(item.Doi))
+                                {
+                                    <div class="small text-secondary" dir="ltr">DOI: @item.Doi</div>
+                                }
+                            </td>
+                            <td><span class="badge bg-light text-dark border">@item.CategoryTitle</span></td>
+                            <td class="text-center">@item.PublishYear</td>
+                            <td>
+                                @if (item.IsExternalLink)
+                                {
+                                    <a href="@item.FilePathOrUrl" target="_blank" rel="noopener noreferrer" class="btn btn-outline-info btn-sm">
+                                        <i class="bi bi-link-45deg ms-1"></i>لینک مقاله
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a asp-controller="Articles" asp-action="DownloadFile" asp-route-id="@item.Id" class="btn btn-outline-secondary btn-sm" title="@item.FileName">
+                                        <i class="bi bi-file-earmark-arrow-down ms-1"></i>@(item.FileName ?? "دانلود فایل")
+                                    </a>
+                                }
+                            </td>
+                            <td>
+                                <form asp-controller="Articles" asp-action="UpdateStatus" asp-route-id="@item.Id" method="post" class="m-0">
+                                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                    <select name="status" class="form-select form-select-sm js-auto-submit badge-status-@item.ReadingStatus">
+                                        @foreach (var st in Enum.GetValues<ReadingStatus>())
+                                        {
+                                            <option value="@st" selected="@(item.ReadingStatus == st)">@st.ToPersianLabel()</option>
+                                        }
+                                    </select>
+                                </form>
+                            </td>
+                            <td class="text-center small">
+                                @if (item.HasSummary)
+                                {
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">دارای خلاصه</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-light text-muted border">بدون خلاصه</span>
+                                }
+                                <div class="text-muted mt-1">@item.SharesCount اشتراک | @item.CommentsCount نظر</div>
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a class="btn btn-outline-primary" asp-controller="Articles" asp-action="Details" asp-route-id="@item.Id" title="مشاهده جزئیات">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-outline-warning js-edit-article" title="ویرایش"
+                                            data-id="@item.Id"
+                                            data-title="@item.Title"
+                                            data-authors="@item.Authors"
+                                            data-year="@item.PublishYear"
+                                            data-category-id="@item.CategoryId"
+                                            data-doi="@item.Doi"
+                                            data-external-url="@(item.IsExternalLink ? item.FilePathOrUrl : "")"
+                                            data-file-name="@(item.IsExternalLink ? "" : item.FileName)">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <form asp-controller="Articles" asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline m-0 js-confirm-form"
+                                          data-confirm="آیا از حذف مقاله «@item.Title» به همراه خلاصه، اشتراک‌ها، یادداشت‌ها و نظرات آن مطمئن هستید؟">
+                                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                        <button type="submit" class="btn btn-outline-danger rounded-start-0" title="حذف مقاله">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
                     }
-                  </select>
-                </form>
-              </td>
-              <td class="text-center small">
-                @if (item.HasSummary)
-                {
-                  <span class="badge bg-success-subtle text-success border border-success-subtle">دارای خلاصه</span>
                 }
-                else
-                {
-                  <span class="badge bg-light text-muted border">بدون خلاصه</span>
-                }
-                <div class="text-muted mt-1">@item.SharesCount اشتراک | @item.CommentsCount نظر</div>
-              </td>
-              <td class="text-center">
-                <div class="btn-group btn-group-sm" role="group">
-                  <a class="btn btn-outline-primary" asp-controller="Articles" asp-action="Details" asp-route-id="@item.Id"
-                    title="مشاهده جزئیات">
-                    <i class="bi bi-eye"></i>
-                  </a>
-                  <button type="button" class="btn btn-outline-warning js-edit-article" title="ویرایش" data-id="@item.Id"
-                    data-title="@item.Title" data-authors="@item.Authors" data-year="@item.PublishYear"
-                    data-category-id="@item.CategoryId" data-doi="@item.Doi"
-                    data-external-url="@(item.IsExternalLink? item.FilePathOrUrl: "")"
-                    data-file-name="@(item.IsExternalLink ? "" : item.FileName)">
-                    <i class="bi bi-pencil"></i>
-                  </button>
-                  <form asp-controller="Articles" asp-action="Delete" asp-route-id="@item.Id" method="post"
-                    class="d-inline m-0 js-confirm-form"
-                    data-confirm="آیا از حذف مقاله «@item.Title» به همراه خلاصه، اشتراک‌ها، یادداشت‌ها و نظرات آن مطمئن هستید؟">
-                    <input type="hidden" name="returnUrl" value="@returnUrl" />
-                    <button type="submit" class="btn btn-outline-danger rounded-start-0" title="حذف آبشاری (BR-04)">
-                      <i class="bi bi-trash"></i>
-                    </button>
-                  </form>
-                </div>
-              </td>
-            </tr>
-          }
-        }
-      </tbody>
-    </table>
-  </div>
-
-  @if (Model.Articles.TotalPages > 1)
-  {
-    <div class="card-footer bg-white d-flex justify-content-between align-items-center">
-      <span class="small text-muted">نمایش صفحه @Model.Articles.Page از @Model.Articles.TotalPages (مجموع
-        @Model.Articles.TotalCount مقاله)</span>
-      <nav>
-        <ul class="pagination pagination-sm mb-0">
-          @for (var p = 1; p <= Model.Articles.TotalPages; p++)
-          {
-            <li class="page-item @(p == Model.Articles.Page ? "active" : "")">
-              <a class="page-link" asp-controller="Articles" asp-action="Dashboard" asp-route-search="@Model.Filter.Search"
-                asp-route-categoryId="@Model.Filter.CategoryId" asp-route-status="@Model.Filter.Status"
-                asp-route-page="@p">@p</a>
-            </li>
-          }
-        </ul>
-      </nav>
+            </tbody>
+        </table>
     </div>
-  }
+
+    @if (Model.Articles.TotalPages > 1)
+    {
+        <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+            <span class="small text-muted">نمایش صفحه @Model.Articles.Page از @Model.Articles.TotalPages (مجموع @Model.Articles.TotalCount مقاله)</span>
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    @for (var p = 1; p <= Model.Articles.TotalPages; p++)
+                    {
+                        <li class="page-item @(p == Model.Articles.Page ? "active" : "")">
+                            <a class="page-link" asp-controller="Articles" asp-action="Dashboard"
+                               asp-route-search="@Model.Filter.Search"
+                               asp-route-categoryId="@Model.Filter.CategoryId"
+                               asp-route-status="@Model.Filter.Status"
+                               asp-route-page="@p">@p</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        </div>
+    }
 </div>
 
 <div class="modal fade" id="articleModal" tabindex="-1" aria-labelledby="articleModalLabel" aria-hidden="true"
-  data-auto-open="@(Model.OpenArticleModal ? "true" : "false")" data-create-url="@Url.Action("Create", "Articles")"
-  data-edit-base-url="/Articles/Edit">
-  <div class="modal-dialog modal-lg">
-    <div class="modal-content">
-      <form id="articleForm" action="@formAction" method="post" enctype="multipart/form-data" novalidate>
-        @Html.AntiForgeryToken()
-        <div class="modal-header">
-          <h5 class="modal-title fw-bold" id="articleModalLabel">
-            @(Model.ModalMode == "edit" ? "ویرایش مشخصات مقاله" : "افزودن مقاله جدید")
-          </h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+     data-auto-open="@(Model.OpenArticleModal ? "true" : "false")"
+     data-create-url="@Url.Action("Create", "Articles")"
+     data-edit-base-url="/Articles/Edit">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="articleForm" action="@formAction" method="post" enctype="multipart/form-data" novalidate>
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="articleModalLabel">
+                        @(Model.ModalMode == "edit" ? "ویرایش مشخصات مقاله" : "افزودن مقاله جدید")
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div id="modalServerErrors" class="alert alert-danger small @(Model.ModalErrors.Count > 0 ? "" : "d-none")">
+                        @if (Model.ModalErrors.Count > 0)
+                        {
+                            <ul class="mb-0 pe-3">
+                                @foreach (var err in Model.ModalErrors)
+                                {
+                                    <li>@err</li>
+                                }
+                            </ul>
+                        }
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label class="form-label fw-bold" for="articleTitle">عنوان مقاله *</label>
+                            <input type="text" class="form-control" id="articleTitle" name="Title"
+                                   value="@Model.ArticleForm.Title" placeholder="عنوان کامل مقاله علمی" required />
+                            <div class="invalid-feedback"></div>
+                        </div>
+
+                        <div class="col-md-8">
+                            <label class="form-label fw-bold" for="articleAuthors">نویسندگان *</label>
+                            <input type="text" class="form-control" id="articleAuthors" name="Authors"
+                                   value="@Model.ArticleForm.Authors" placeholder="مثلاً: Tianqi Chen, Carlos Guestrin" required />
+                            <div class="invalid-feedback"></div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold" for="articlePublishYear">سال انتشار *</label>
+                            <input type="number" class="form-control" id="articlePublishYear" name="PublishYear"
+                                   value="@Model.ArticleForm.PublishYear" min="1900" max="@(DateTime.UtcNow.Year + 1)" required />
+                            <div class="invalid-feedback"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold" for="articleCategoryId">دسته‌بندی *</label>
+                            <select class="form-select" id="articleCategoryId" name="CategoryId" required>
+                                <option value="">انتخاب دسته‌بندی...</option>
+                                @foreach (var cat in Model.Categories)
+                                {
+                                    <option value="@cat.Id" selected="@(Model.ArticleForm.CategoryId == cat.Id)">@cat.Title</option>
+                                }
+                            </select>
+                            <div class="invalid-feedback"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold" for="articleDoi">شناسه DOI (اختیاری)</label>
+                            <input type="text" class="form-control" id="articleDoi" name="Doi"
+                                   value="@Model.ArticleForm.Doi" placeholder="10.1145/2939672.2939785" dir="ltr" />
+                            <div class="invalid-feedback"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold" for="articleFile">آپلود فایل مقاله (.pdf یا .docx تا ۲۰ مگابایت)</label>
+                            <input type="file" class="form-control" id="articleFile" name="file" accept=".pdf,.docx" />
+                            <div class="invalid-feedback"></div>
+                            <div id="existingFileHint" class="form-text text-primary @(string.IsNullOrWhiteSpace(Model.ArticleForm.ExistingFileName) ? "d-none" : "")">
+                                فایل فعلی: <span id="existingFileNameText">@Model.ArticleForm.ExistingFileName</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold" for="articleExternalUrl">یا آدرس اینترنتی مقاله (URL)</label>
+                            <input type="url" class="form-control" id="articleExternalUrl" name="ExternalUrl"
+                                   value="@Model.ArticleForm.ExternalUrl" placeholder="https://arxiv.org/abs/..." dir="ltr" />
+                            <div class="invalid-feedback"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-text mt-3">
+                        <i class="bi bi-info-circle ms-1"></i>
+                        وضعیت مطالعه برای مقاله جدید به صورت پیش‌فرض «در صف مطالعه» ثبت می‌شود.
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">انصراف</button>
+                    <button type="submit" class="btn btn-primary fw-bold px-4">
+                        <i class="bi bi-save ms-1"></i>ذخیره مقاله
+                    </button>
+                </div>
+            </form>
         </div>
-
-        <div class="modal-body">
-          <div id="modalServerErrors" class="alert alert-danger small @(Model.ModalErrors.Count > 0 ? "" : "d-none")">
-            @if (Model.ModalErrors.Count > 0)
-            {
-              <ul class="mb-0 pe-3">
-                @foreach (var err in Model.ModalErrors)
-                {
-                  <li>@err</li>
-                }
-              </ul>
-            }
-          </div>
-
-          <div class="row g-3">
-            <div class="col-md-12">
-              <label class="form-label fw-bold" for="articleTitle">عنوان مقاله *</label>
-              <input type="text" class="form-control" id="articleTitle" name="Title" value="@Model.ArticleForm.Title"
-                placeholder="عنوان کامل مقاله علمی" required />
-              <div class="invalid-feedback"></div>
-            </div>
-
-            <div class="col-md-8">
-              <label class="form-label fw-bold" for="articleAuthors">نویسندگان *</label>
-              <input type="text" class="form-control" id="articleAuthors" name="Authors"
-                value="@Model.ArticleForm.Authors" placeholder="مثلاً: Tianqi Chen, Carlos Guestrin" required />
-              <div class="invalid-feedback"></div>
-            </div>
-
-            <div class="col-md-4">
-              <label class="form-label fw-bold" for="articlePublishYear">سال انتشار *</label>
-              <input type="number" class="form-control" id="articlePublishYear" name="PublishYear"
-                value="@Model.ArticleForm.PublishYear" min="1900" max="@(DateTime.UtcNow.Year + 1)" required />
-              <div class="invalid-feedback"></div>
-            </div>
-
-            <div class="col-md-6">
-              <label class="form-label fw-bold" for="articleCategoryId">دسته‌بندی *</label>
-              <select class="form-select" id="articleCategoryId" name="CategoryId" required>
-                <option value="">انتخاب دسته‌بندی...</option>
-                @foreach (var cat in Model.Categories)
-                {
-                  <option value="@cat.Id" selected="@(Model.ArticleForm.CategoryId == cat.Id)">@cat.Title</option>
-                }
-              </select>
-              <div class="invalid-feedback"></div>
-            </div>
-
-            <div class="col-md-6">
-              <label class="form-label fw-bold" for="articleDoi">شناسه DOI (اختیاری، یکتا برای هر کاربر)</label>
-              <input type="text" class="form-control" id="articleDoi" name="Doi" value="@Model.ArticleForm.Doi"
-                placeholder="10.1145/2939672.2939785" dir="ltr" />
-              <div class="invalid-feedback"></div>
-            </div>
-
-            <div class="col-md-6">
-              <label class="form-label fw-bold" for="articleFile">آپلود فایل مقاله (.pdf یا .docx تا ۲۰ مگابایت)</label>
-              <input type="file" class="form-control" id="articleFile" name="file" accept=".pdf,.docx" />
-              <div class="invalid-feedback"></div>
-              <div id="existingFileHint"
-                class="form-text text-primary @(string.IsNullOrWhiteSpace(Model.ArticleForm.ExistingFileName) ? "d-none" : "")">
-                فایل فعلی: <span id="existingFileNameText">@Model.ArticleForm.ExistingFileName</span>
-              </div>
-            </div>
-
-            <div class="col-md-6">
-              <label class="form-label fw-bold" for="articleExternalUrl">یا آدرس اینترنتی مقاله (URL)</label>
-              <input type="url" class="form-control" id="articleExternalUrl" name="ExternalUrl"
-                value="@Model.ArticleForm.ExternalUrl" placeholder="https://arxiv.org/abs/..." dir="ltr" />
-              <div class="invalid-feedback"></div>
-            </div>
-          </div>
-
-          <div class="form-text mt-3">
-            <i class="bi bi-info-circle ms-1"></i>
-            وضعیت مطالعه برای مقاله جدید به صورت خودکار توسط سرور روی «در صف مطالعه» تنظیم می‌شود (قانون BR-10).
-          </div>
-        </div>
-
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">انصراف</button>
-          <button type="submit" class="btn btn-primary fw-bold px-4">
-            <i class="bi bi-save ms-1"></i>ذخیره مقاله
-          </button>
-        </div>
-      </form>
     </div>
-  </div>
 </div>
